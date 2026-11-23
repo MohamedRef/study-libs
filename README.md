@@ -7,6 +7,7 @@ API. The apps own their curriculum, settings, interface and release pipeline.
 | --- | --- | --- |
 | `study-lesson-scheduler` | Fair allocation, subject rotation and split lessons | Ordered lessons and the minutes available on each day |
 | `study-update-ui` | Download progress math, accessibility and layout | Byte counts, translated labels, formatted numbers and theme accent |
+| `study-update-verify` | [crates/update-verify](crates/update-verify) | Shared signature and format verification with product-owned manifest types |
 | `study-ui` | [crates/ui](crates/ui) | Semantic cards, card buttons and navigation rows |
 | `study-sync` | [crates/sync](crates/sync) | Sync retry backoff with product-owned limits |
 

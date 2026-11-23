@@ -1,0 +1,17 @@
+[package]
+name = "study-update-verify"
+version = "0.1.0"
+description = "Signed update document and asset-name verification"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+base64 = "0.22"
+ed25519-dalek = { version = "2", default-features = false, features = ["alloc"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[lints]
+workspace = true
