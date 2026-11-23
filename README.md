@@ -1,0 +1,17 @@
+# Study libraries
+
+Shared Rust packages for Batna, Steps and Kabar. Each package has a focused
+API. The apps own their curriculum, settings, interface and release pipeline.
+
+| Package | Owns | App inputs |
+| --- | --- | --- |
+| `study-lesson-scheduler` | Fair allocation, subject rotation and split lessons | Ordered lessons and the minutes available on each day |
+
+The scheduler was extracted without behavior changes from the identical
+implementations in the three apps. The app continues to choose its eligible
+lessons, how much time to set aside for reviews, and which days have capacity.
+
+Consumers pin a full commit in Cargo.toml and commit Cargo.lock. Verify library
+changes with Cargo checks here, then update the pin and run the affected
+applications' checks. An app releases the new revision through its own pipeline.
+See [adoption.md](adoption.md) for product status and rollback.

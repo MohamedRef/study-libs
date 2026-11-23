@@ -1,0 +1,11 @@
+[package]
+name = "study-lesson-scheduler"
+version = "0.1.0"
+description = "Budgeted, deterministic scheduling of lessons across study days"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
