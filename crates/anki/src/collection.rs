@@ -76,7 +76,7 @@ pub fn encode_collection<'a>(
     now_ms: i64,
 ) -> Result<Vec<u8>, String> {
     let now_s = now_ms / 1000;
-    let db = Connection::open_in_memory().map_err(|error| error.to_string())?;
+    let mut db = Connection::open_in_memory().map_err(|error| error.to_string())?;
     db.execute_batch(SCHEMA)
         .map_err(|error| error.to_string())?;
 
