@@ -1,6 +1,18 @@
 [workspace]
 resolver = "3"
-members = ["crates/anki", "crates/lesson-scheduler", "crates/review", "crates/sync", "crates/ui", "crates/update-ui", "crates/update-verify"]
+members = [
+    "crates/anki",
+    "crates/lesson-scheduler",
+    "crates/platform",
+    "crates/review",
+    "crates/shell",
+    "crates/storage",
+    "crates/sync",
+    "crates/testkit",
+    "crates/ui",
+    "crates/update-ui",
+    "crates/update-verify",
+]
 
 [workspace.package]
 edition = "2024"
