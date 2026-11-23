@@ -6,6 +6,7 @@ API. The apps own their curriculum, settings, interface and release pipeline.
 | Package | Owns | App inputs |
 | --- | --- | --- |
 | `study-lesson-scheduler` | Fair allocation, subject rotation and split lessons | Ordered lessons and the minutes available on each day |
+| `study-update-ui` | Download progress math, accessibility and layout | Byte counts, translated labels, formatted numbers and theme accent |
 
 The scheduler was extracted without behavior changes from the identical
 implementations in the three apps. The app continues to choose its eligible

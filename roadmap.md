@@ -6,11 +6,15 @@ The first package owns the deterministic lesson allocator. Its API accepts
 lessons and the available time for each study day. The product adapters
 choose eligible lessons, the study calendar and the review or exam budget.
 
+The shared update progress view handles download totals, percentages and the
+transition to verification. Each app supplies its locale, number formatting and
+theme through an adapter.
+
 ## Next packages
 
 | Track | Candidates | Acceptance evidence |
 | --- | --- | --- |
-| User interface | Download progress, accessible controls, responsive lesson layouts and token mappings | Representative screens in each app at phone, tablet and desktop widths. Keyboard, touch, RTL and LTR checks |
+| User interface | Accessible controls, responsive lesson layouts and token mappings | Representative screens in each app at phone, tablet and desktop widths. Keyboard, touch, RTL and LTR checks |
 | Learning and content | Review scheduling, reusable question interactions, archive and Anki packaging | Replay equivalent review histories and verify that existing exports and authored content remain usable |
 | Storage and services | Read-only queries, wire compatibility fixtures and reusable retry behavior | Old and new builds agree on stored data and wire messages. Offline and retry paths preserve user progress |
 | Platform and delivery | Platform bridges, update verification and reusable build checks | Clean builds on supported targets. Keep each app's release identities, signatures and credentials with that app |
