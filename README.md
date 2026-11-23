@@ -15,3 +15,5 @@ Consumers pin a full commit in Cargo.toml and commit Cargo.lock. Verify library
 changes with Cargo checks here, then update the pin and run the affected
 applications' checks. An app releases the new revision through its own pipeline.
 See [adoption.md](adoption.md) for product status and rollback.
+
+The [roadmap](roadmap.md) lists candidate packages and the evidence required before adoption.
