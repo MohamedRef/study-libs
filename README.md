@@ -6,6 +6,7 @@ API. The apps own their curriculum, settings, interface and release pipeline.
 | Package | Owns | App inputs |
 | --- | --- | --- |
 | `study-lesson-scheduler` | Fair allocation, subject rotation and split lessons | Ordered lessons and the minutes available on each day |
+| `study-review` | [crates/review](crates/review) | FSRS history preparation with product-owned review eligibility and clocks |
 | `study-update-ui` | Download progress math, accessibility and layout | Byte counts, translated labels, formatted numbers and theme accent |
 | `study-update-verify` | [crates/update-verify](crates/update-verify) | Shared signature and format verification with product-owned manifest types |
 | `study-ui` | [crates/ui](crates/ui) | Semantic cards, card buttons and navigation rows |
