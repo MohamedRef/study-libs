@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/lesson-scheduler"]
+members = ["crates/lesson-scheduler", "crates/update-ui"]
 
 [workspace.package]
 edition = "2024"

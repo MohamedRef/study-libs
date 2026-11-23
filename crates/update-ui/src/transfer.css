@@ -1,0 +1,4 @@
+.update-transfer { display: grid; gap: .45rem; }
+.update-transfer progress { display: block; inline-size: 100%; block-size: .65rem; accent-color: var(--study-transfer-accent, var(--accent)); }
+.update-transfer-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; justify-content: space-between; }
+.update-transfer bdi { font-variant-numeric: tabular-nums; }
