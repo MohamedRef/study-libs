@@ -4,11 +4,18 @@
 | --- | --- | --- | --- |
 | Lesson scheduling | [Merged #1451](https://github.com/MohamedRef/Batna-app/pull/1451) | [Merged #858](https://github.com/MohamedRef/Steps-app/pull/858) | [Merged #755](https://github.com/MohamedRef/Kabar-app/pull/755) |
 | Download progress | [#1452](https://github.com/MohamedRef/Batna-app/pull/1452) | [#859](https://github.com/MohamedRef/Steps-app/pull/859) | [#756](https://github.com/MohamedRef/Kabar-app/pull/756) |
+| UI primitives and lesson layout | [#1453](https://github.com/MohamedRef/Batna-app/pull/1453) | [Merged #860](https://github.com/MohamedRef/Steps-app/pull/860) | [#757](https://github.com/MohamedRef/Kabar-app/pull/757) |
+| Shared review history, retry and update verification | Pending | [Merged #862](https://github.com/MohamedRef/Steps-app/pull/862) | Pending |
+| Anki collection encoding | Pending | [Merged #862](https://github.com/MohamedRef/Steps-app/pull/862) | No Anki export |
+| Sheet, document picker, metadata and wire fixtures | Pending | [Merged #862](https://github.com/MohamedRef/Steps-app/pull/862) | Pending |
 
-All three apps pin [update-ui-v0.1.0](https://github.com/MohamedRef/study-libs/tree/update-ui-v0.1.0)
-at `7d9c0e62a3f39e622e161d322690a194a4a65c9d` for both packages. The
-integrations passed their pull request checks. This revision is present on each
-app’s main branch and is available for its next release.
+Steps pins `d60b723ec20c76465be782c4144ad8bfc0cd9b04` on [main](https://github.com/MohamedRef/Steps-app/commit/e235491c2b6fefb329b471ef60d96edd2944e818).
+Its integration passed lint, tests, content checks, browser regression and Android preview compilation.
+The compatibility tests use existing Anki identities and the wire shape of the preceding beta.
+
+Batna and Kabar's merged download-progress integration pins
+[update-ui-v0.1.0](https://github.com/MohamedRef/study-libs/tree/update-ui-v0.1.0)
+at `7d9c0e62a3f39e622e161d322690a194a4a65c9d`.
 
 The first scheduler integration used
 [scheduler-v0.1.0](https://github.com/MohamedRef/study-libs/tree/scheduler-v0.1.0)
