@@ -1032,6 +1032,10 @@ name = "study-lesson-scheduler"
 version = "0.1.0"
 
 [[package]]
+name = "study-review"
+version = "0.1.0"
+
+[[package]]
 name = "study-sync"
 version = "0.1.0"
 
