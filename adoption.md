@@ -4,10 +4,10 @@
 | --- | --- | --- | --- |
 | Lesson scheduling | [Merged #1451](https://github.com/MohamedRef/Batna-app/pull/1451) | [Merged #858](https://github.com/MohamedRef/Steps-app/pull/858) | [Merged #755](https://github.com/MohamedRef/Kabar-app/pull/755) |
 | Download progress | [#1452](https://github.com/MohamedRef/Batna-app/pull/1452) | [#859](https://github.com/MohamedRef/Steps-app/pull/859) | [#756](https://github.com/MohamedRef/Kabar-app/pull/756) |
-| UI primitives and lesson layout | [Merged #1453](https://github.com/MohamedRef/Batna-app/pull/1453) | [Merged #860](https://github.com/MohamedRef/Steps-app/pull/860) | [#757](https://github.com/MohamedRef/Kabar-app/pull/757) |
-| Shared review history, retry and update verification | [Merged #1453](https://github.com/MohamedRef/Batna-app/pull/1453) | [Merged #862](https://github.com/MohamedRef/Steps-app/pull/862) | Pending |
+| UI primitives and lesson layout | [Merged #1453](https://github.com/MohamedRef/Batna-app/pull/1453) | [Merged #860](https://github.com/MohamedRef/Steps-app/pull/860) | [Merged #757](https://github.com/MohamedRef/Kabar-app/pull/757) |
+| Shared review history, retry and update verification | [Merged #1453](https://github.com/MohamedRef/Batna-app/pull/1453) | [Merged #862](https://github.com/MohamedRef/Steps-app/pull/862) | [Merged #757](https://github.com/MohamedRef/Kabar-app/pull/757) |
 | Anki collection encoding | [Merged #1453](https://github.com/MohamedRef/Batna-app/pull/1453) | [Merged #862](https://github.com/MohamedRef/Steps-app/pull/862) | No Anki export |
-| Sheet, document picker, metadata and wire fixtures | [Merged #1453](https://github.com/MohamedRef/Batna-app/pull/1453) | [Merged #862](https://github.com/MohamedRef/Steps-app/pull/862) | Pending |
+| Sheet, document picker, metadata and wire fixtures | [Merged #1453](https://github.com/MohamedRef/Batna-app/pull/1453) | [Merged #862](https://github.com/MohamedRef/Steps-app/pull/862) | [Merged #757](https://github.com/MohamedRef/Kabar-app/pull/757) |
 
 Steps pins `d60b723ec20c76465be782c4144ad8bfc0cd9b04` on [main](https://github.com/MohamedRef/Steps-app/commit/e235491c2b6fefb329b471ef60d96edd2944e818).
 Its integration passed lint, tests, content checks, browser regression and Android preview compilation.
@@ -17,9 +17,9 @@ Batna pins the same revision on [main](https://github.com/MohamedRef/Batna-app/c
 The integration passed lint, tests, content checks, browser regression and Android compilation.
 Batna retains its one-minute retry ceiling, floating info sheets and Anki media.
 
-Kabar's merged download-progress integration pins
-[update-ui-v0.1.0](https://github.com/MohamedRef/study-libs/tree/update-ui-v0.1.0)
-at `7d9c0e62a3f39e622e161d322690a194a4a65c9d` until its infrastructure integration lands.
+Kabar pins the same revision on [main](https://github.com/MohamedRef/Kabar-app/commit/3e68ebb836d16050a4a5e3b47910c651ea735226).
+The integration passed lint, tests, settings browser regression and Android compilation.
+Kabar retains its review filters, feed asset checks, image chooser and language-learning behavior.
 
 The first scheduler integration used
 [scheduler-v0.1.0](https://github.com/MohamedRef/study-libs/tree/scheduler-v0.1.0)
