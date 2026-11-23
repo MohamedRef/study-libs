@@ -114,7 +114,7 @@ fn keyed_card_reordering_keeps_mounted_children() {
         rsx! { Card { id: "item-{id}", input { r#type: "text", value: "draft-{id}" } } }
     }
     fn app() -> Element {
-        let order = use_signal(|| vec![1usize, 2]);
+        let order = use_hook(|| Signal::new(vec![1usize, 2]));
         ORDER.with(|slot| *slot.borrow_mut() = Some(order));
         rsx! { for id in order() { Item { key: "{id}", id } } }
     }
