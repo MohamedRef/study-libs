@@ -1,0 +1,18 @@
+/* The product marks its available lesson pane as the lesson-room container.
+   Keep source and keyboard order, and expand only a step with two sections. */
+@container lesson-room (min-width: 44rem) {
+  [data-study-split="columns"]:not([hidden], [data-read-width="narrow"] *) {
+    display: grid;
+    grid-template-columns: minmax(0, var(--study-split-primary, 1.25fr)) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--study-split-gap, clamp(1rem, 2cqi, 2rem));
+  }
+
+  [data-study-split="columns"] > * {
+    min-inline-size: 0;
+  }
+
+  [data-study-split="columns"] > [data-study-split-part="full"] {
+    grid-column: 1 / -1;
+  }
+}

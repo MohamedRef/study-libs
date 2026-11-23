@@ -121,3 +121,9 @@ pub fn ActionRow(
 
 #[cfg(test)]
 mod tests;
+
+/// Responsive lesson split. The consuming app supplies a `lesson-room`
+/// inline-size container and marks the two independent sections with
+/// `data-study-split="columns"` on their parent. Full-width actions can
+/// use `data-study-split-part="full"`.
+pub const LESSON_LAYOUT_CSS: &str = include_str!("lesson-layout.css");
