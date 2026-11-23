@@ -692,6 +692,10 @@ name = "study-lesson-scheduler"
 version = "0.1.0"
 
 [[package]]
+name = "study-sync"
+version = "0.1.0"
+
+[[package]]
 name = "study-ui"
 version = "0.2.0"
 dependencies = [
