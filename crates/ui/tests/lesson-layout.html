@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Shared lesson layout test</title>
+<link rel="stylesheet" href="../src/lesson-layout.css">
+<style>
+  .room { container: lesson-room / inline-size; width: 900px; }
+  .compact { width: 600px; }
+</style>
+<body>
+<main class="room">
+  <article id="ltr" data-study-split="columns">
+    <button>Main</button><button>Supporting reading</button>
+    <footer data-study-split-part="full">Actions</footer>
+  </article>
+  <article id="rtl" dir="rtl" data-study-split="columns">
+    <button>الشرح</button><button>النص المساعد</button>
+  </article>
+  <section data-read-width="narrow">
+    <article id="narrow" data-study-split="columns"><p>Main</p><p>Notes</p></article>
+  </section>
+  <article id="hidden" data-study-split="columns" hidden><p>Main</p><p>Notes</p></article>
+</main>
+<aside class="room compact">
+  <article id="compact" data-study-split="columns"><p>Main</p><p>Notes</p></article>
+</aside>
+<output id="result"></output>
+<script>
+window.addEventListener("load", () => {
+  const element = id => document.getElementById(id);
+  const columns = id => getComputedStyle(element(id)).gridTemplateColumns.split(" ").length;
+  const firstPosition = id => element(id).children[0].getBoundingClientRect().left;
+  const secondPosition = id => element(id).children[1].getBoundingClientRect().left;
+  const assertions = [
+    ["desktop columns", columns("ltr") === 2 && columns("rtl") === 2],
+    ["direction follows reading order", firstPosition("ltr") < secondPosition("ltr") &&
+      firstPosition("rtl") > secondPosition("rtl")],
+    ["actions span both columns", getComputedStyle(element("ltr").lastElementChild).gridColumn === "1 / -1"],
+    ["compact remains stacked", getComputedStyle(element("compact")).display === "block"],
+    ["narrow reading preference", getComputedStyle(element("narrow")).display === "block"],
+    ["inactive steps stay hidden", getComputedStyle(element("hidden")).display === "none"],
+  ];
+  const failures = assertions.filter(([, passed]) => !passed).map(([label]) => label);
+  const result = element("result");
+  result.dataset.result = failures.length ? "failed" : "passed";
+  result.textContent = failures.length ? failures.join(", ") : `${assertions.length} checks passed`;
+});
+</script>

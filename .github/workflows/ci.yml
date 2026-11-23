@@ -19,3 +19,12 @@ jobs:
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
       - run: cargo check --workspace --locked --target wasm32-unknown-unknown
+  lesson-layout:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check the shared responsive layout in Chrome
+        run: |
+          google-chrome --headless --no-sandbox --disable-gpu --dump-dom \
+            "file://$PWD/crates/ui/tests/lesson-layout.html" > lesson-layout-result.html
+          grep -F 'data-result="passed"' lesson-layout-result.html
