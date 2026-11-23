@@ -1032,12 +1032,35 @@ name = "study-lesson-scheduler"
 version = "0.1.0"
 
 [[package]]
+name = "study-platform"
+version = "0.1.0"
+
+[[package]]
 name = "study-review"
 version = "0.1.0"
 
 [[package]]
+name = "study-shell"
+version = "0.1.0"
+
+[[package]]
+name = "study-storage"
+version = "0.1.0"
+dependencies = [
+ "rusqlite",
+]
+
+[[package]]
 name = "study-sync"
 version = "0.1.0"
+
+[[package]]
+name = "study-testkit"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
 
 [[package]]
 name = "study-ui"

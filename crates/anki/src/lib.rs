@@ -3,9 +3,7 @@
 use sha1::Sha1;
 use sha2::{Digest, Sha256};
 
-#[cfg(not(target_arch = "wasm32"))]
 mod collection;
-#[cfg(not(target_arch = "wasm32"))]
 pub use collection::{CollectionNote, encode_collection};
 
 /// make_apkg.py's `mid()`: the first 8 hex digits of the name's SHA-1.

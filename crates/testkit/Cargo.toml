@@ -1,0 +1,15 @@
+[package]
+name = "study-testkit"
+version = "0.1.0"
+description = "Compatibility fixtures for study app consumers"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+serde = "1"
+serde_json = "1"
