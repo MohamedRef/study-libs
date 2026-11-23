@@ -10,5 +10,5 @@ publish.workspace = true
 [lints]
 workspace = true
 
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+[dependencies]
 rusqlite = { version = "0.41", features = ["bundled"] }

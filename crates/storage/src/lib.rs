@@ -1,11 +1,9 @@
 //! Read infrastructure metadata using the app's connection and transaction.
 
-#[cfg(not(target_arch = "wasm32"))]
 use rusqlite::{Connection, OptionalExtension};
 
 /// The string stored for the key, or no row. This function never changes the
 /// schema or stores a default value as a side effect.
-#[cfg(not(target_arch = "wasm32"))]
 pub fn read_meta(conn: &Connection, key: &str) -> rusqlite::Result<Option<String>> {
     conn.query_row("SELECT value FROM meta WHERE key = ?1", [key], |row| {
         row.get(0)
@@ -13,7 +11,7 @@ pub fn read_meta(conn: &Connection, key: &str) -> rusqlite::Result<Option<String
     .optional()
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(test)]
 mod tests {
     use super::*;
 
