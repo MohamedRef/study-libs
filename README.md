@@ -10,6 +10,7 @@ API. The apps own their curriculum, settings, interface and release pipeline.
 | `study-update-verify` | [crates/update-verify](crates/update-verify) | Shared signature and format verification with product-owned manifest types |
 | `study-ui` | [crates/ui](crates/ui) | Semantic cards, card buttons and navigation rows |
 | `study-sync` | [crates/sync](crates/sync) | Sync retry backoff with product-owned limits |
+| `study-anki` | [crates/anki](crates/anki) | Genanki-compatible note identity and SQLite collection encoding |
 
 The scheduler was extracted without behavior changes from the identical
 implementations in the three apps. The app continues to choose its eligible
