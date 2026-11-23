@@ -1,0 +1,11 @@
+[package]
+name = "study-sync"
+version = "0.1.0"
+description = "Pure retry policies for study app synchronization"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
