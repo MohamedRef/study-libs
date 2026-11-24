@@ -9,15 +9,15 @@
 | Anki collection encoding | [Merged #1453](https://github.com/MohamedRef/Batna-app/pull/1453) | [Merged #862](https://github.com/MohamedRef/Steps-app/pull/862) | No Anki export |
 | Sheet, document picker, metadata and wire fixtures | [Merged #1453](https://github.com/MohamedRef/Batna-app/pull/1453) | [Merged #862](https://github.com/MohamedRef/Steps-app/pull/862) | [Merged #757](https://github.com/MohamedRef/Kabar-app/pull/757) |
 
-Steps pins `d60b723ec20c76465be782c4144ad8bfc0cd9b04` on [main](https://github.com/MohamedRef/Steps-app/commit/e235491c2b6fefb329b471ef60d96edd2944e818).
+The first infrastructure wave used `d60b723ec20c76465be782c4144ad8bfc0cd9b04` in [Steps](https://github.com/MohamedRef/Steps-app/commit/e235491c2b6fefb329b471ef60d96edd2944e818).
 Its integration passed lint, tests, content checks, browser regression and Android preview compilation.
 The compatibility tests use existing Anki identities and the wire shape of the preceding beta.
 
-Batna pins the same revision on [main](https://github.com/MohamedRef/Batna-app/commit/07009e79d8aa824822ac16bb1ac485ec2f3c0178).
+Batna used the same revision in [this integration](https://github.com/MohamedRef/Batna-app/commit/07009e79d8aa824822ac16bb1ac485ec2f3c0178).
 The integration passed lint, tests, content checks, browser regression and Android compilation.
 Batna retains its one-minute retry ceiling, floating info sheets and Anki media.
 
-Kabar pins the same revision on [main](https://github.com/MohamedRef/Kabar-app/commit/3e68ebb836d16050a4a5e3b47910c651ea735226).
+Kabar used the same revision in [this integration](https://github.com/MohamedRef/Kabar-app/commit/3e68ebb836d16050a4a5e3b47910c651ea735226).
 The integration passed lint, tests, settings browser regression and Android compilation.
 Kabar retains its review filters, feed asset checks, image chooser and language-learning behavior.
 
@@ -31,3 +31,39 @@ import facade, so call sites keep their established paths.
 To roll back an integration, revert the corresponding consumer change, including
 Cargo.lock, and run the app's checks. The scheduler tag provides the previous
 consumer pin for a rollback of the download progress integration.
+
+## Later integrations
+
+| Capability | Library | Batna | Steps | Kabar |
+| --- | --- | --- | --- | --- |
+| SQLite worker, lesson focus and settings search surface | [#14](https://github.com/MohamedRef/study-libs/pull/14), [#15](https://github.com/MohamedRef/study-libs/pull/15) | [#1455](https://github.com/MohamedRef/Batna-app/pull/1455) | [#864](https://github.com/MohamedRef/Steps-app/pull/864) | [#759](https://github.com/MohamedRef/Kabar-app/pull/759) |
+| Snapshot codec and verified macOS bundle swap | [#16](https://github.com/MohamedRef/study-libs/pull/16) | [#1456](https://github.com/MohamedRef/Batna-app/pull/1456) | [#865](https://github.com/MohamedRef/Steps-app/pull/865) | [#759](https://github.com/MohamedRef/Kabar-app/pull/759) |
+| Dioxus renderer, settings matching and review intervals | [#17](https://github.com/MohamedRef/study-libs/pull/17), [#18](https://github.com/MohamedRef/study-libs/pull/18) | [#1457](https://github.com/MohamedRef/Batna-app/pull/1457) | [#865](https://github.com/MohamedRef/Steps-app/pull/865) | [#760](https://github.com/MohamedRef/Kabar-app/pull/760) |
+| Anki archive writer | [#19](https://github.com/MohamedRef/study-libs/pull/19) | [#1457](https://github.com/MohamedRef/Batna-app/pull/1457) | [#865](https://github.com/MohamedRef/Steps-app/pull/865) | No Anki export |
+| Today agenda, remaining work and progress UI | [#20](https://github.com/MohamedRef/study-libs/pull/20), [#21](https://github.com/MohamedRef/study-libs/pull/21), [#22](https://github.com/MohamedRef/study-libs/pull/22) | [#1457](https://github.com/MohamedRef/Batna-app/pull/1457) | [#866](https://github.com/MohamedRef/Steps-app/pull/866) | [#761](https://github.com/MohamedRef/Kabar-app/pull/761) |
+
+### Today ownership
+
+- `study-lesson-scheduler` assigns lesson time across the calendar and computes
+  progress for a selected day, next lesson, review capacity and work beyond the
+  deadline. Steps and Batna also use its estimates for unfinished lesson steps
+  and card review time.
+- `study-ui` owns the assignment card, summary metrics, lesson actions, day and
+  daily-time control behavior, and progress indicators. Apps supply localized
+  content and call their own lesson and assessment routes.
+- Steps and Batna choose active courses, build the exam calendar, and protect
+  the active question session. Kabar supplies curriculum levels, Coach
+  activities and minutes, and its exercise flow. Each app owns its study
+  records, theme and settings storage.
+
+### Verification still required for the broader plan
+
+| Workstream | Remaining evidence and migration |
+| --- | --- |
+| Design and shell | Audit app-wide search, navigation and nested overlay behavior. Verify mobile keyboard return and layout across supported widths on devices. |
+| Learning and content | Compare complete FSRS transitions with replay histories and verify round-trip Anki archives with a compatible reader. Audit shared authoring and pack-reader contracts. |
+| Data and cloud | Exercise cross-version restore, pending operations, duplicate and interrupted writes, plus offline web recovery. |
+| Platform and delivery | Exercise actual Android providers and macOS update recovery. Measure app build and payload changes and run the previous-pin rollback with retained user progress. |
+
+Library checks establish the package contract. The linked app checks and
+releases record consumer verification and promotion independently.
