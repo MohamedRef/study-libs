@@ -207,3 +207,20 @@ fn agenda_pairs_each_localized_label_with_an_isolated_value() {
         assert!(html.contains(node), "missing {node}: {html}");
     }
 }
+
+#[test]
+fn study_progress_exposes_bounded_values_in_both_shapes() {
+    let html = dioxus::ssr::render_element(rsx! {
+        StudyProgress { done: 8, total: 5, label: "Today" }
+        StudyProgress { done: 30, total: 100, ring: true }
+    });
+    for value in [
+        "aria-valuenow=\"5\"",
+        "aria-label=\"Today\"",
+        "inline-size: 100%",
+        "aria-valuenow=\"30\"",
+        "--p: 30%",
+    ] {
+        assert!(html.contains(value), "missing {value}: {html}");
+    }
+}
