@@ -444,7 +444,7 @@ pub fn linkish_classes(css: &str) -> Vec<(String, Vec<String>)> {
     out
 }
 
-fn strip_comments(css: &str) -> String {
+pub fn strip_comments(css: &str) -> String {
     let mut out = String::new();
     let mut rest = css;
     while let Some(at) = rest.find("/*") {
