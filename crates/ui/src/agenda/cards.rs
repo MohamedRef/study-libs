@@ -6,6 +6,9 @@ pub struct LessonCardItem {
     pub group: String,
     pub group_title: String,
     pub title: String,
+    /// Minute count formatted with the learner's digits.
+    pub minutes: String,
+    /// Localized duration read by assistive technology and shown on hover.
     pub duration: String,
     pub reference: String,
     pub note: String,
@@ -81,13 +84,17 @@ fn LessonCardAction(
             button { r#type: "button", class: "study-lesson-open",
                 onclick: move |event: MouseEvent| { event.stop_propagation(); on_open.call(id.clone()); },
                 span { class: "study-lesson-copy",
-                    bdi { "{item.title}" }
+                    bdi { class: "study-lesson-title", "{item.title}" }
                     if !item.note.is_empty() { small { "{item.note}" } }
                     if show_reference && !item.reference.is_empty() { small { bdi { "{item.reference}" } } }
                 }
-                small { class: "study-lesson-duration",
+                span { class: "study-lesson-badge",
                     if item.done { span { aria_label: done_label, role: "img", "✓" } }
-                    else { bdi { "{item.duration}" } }
+                    else {
+                        span { role: "img", aria_label: "{item.duration}", title: "{item.duration}",
+                            bdi { aria_hidden: "true", "{item.minutes}" }
+                        }
+                    }
                 }
             }
             if let (Some(label), Some(test)) = (test_label, on_test) {
