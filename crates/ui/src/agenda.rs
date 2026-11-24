@@ -62,5 +62,60 @@ pub fn AgendaLessonRow(
     }
 }
 
+#[component]
+pub fn AgendaSelect(
+    label: String,
+    #[props(default)] aria_label: Option<String>,
+    value: usize,
+    on_select: EventHandler<usize>,
+    children: Element,
+) -> Element {
+    rsx! {
+        label { {label}
+            select {
+                aria_label,
+                value: "{value}",
+                onchange: move |event| {
+                    if let Ok(value) = event.value().parse() {
+                        on_select.call(value);
+                    }
+                },
+                {children}
+            }
+        }
+    }
+}
+
+/// Show study progress in each app's chosen shape while sharing the same
+/// accessibility semantics and applying the same bounds.
+#[component]
+pub fn StudyProgress(
+    done: u32,
+    total: u32,
+    #[props(default)] label: Option<String>,
+    #[props(default)] ring: bool,
+) -> Element {
+    let done = done.min(total);
+    let percent = (u64::from(done) * 100)
+        .checked_div(u64::from(total))
+        .unwrap_or(100);
+    if ring {
+        rsx! {
+            div { class: "ring", role: "progressbar", aria_label: label,
+                aria_valuemin: "0", aria_valuemax: "{total}", aria_valuenow: "{done}",
+                style: "--p: {percent}%",
+                span { class: "ring-hole", bdi { "{percent}%" } }
+            }
+        }
+    } else {
+        rsx! {
+            span { class: "progress", role: "progressbar", aria_label: label,
+                aria_valuemin: "0", aria_valuemax: "{total}", aria_valuenow: "{done}",
+                span { class: "progress-fill", style: "inline-size: {percent}%" }
+            }
+        }
+    }
+}
+
 /// Responsive layout for the agenda overview and day/time editors.
 pub const AGENDA_CSS: &str = include_str!("agenda.css");
