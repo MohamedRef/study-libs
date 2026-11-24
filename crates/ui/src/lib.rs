@@ -3,6 +3,8 @@
 
 use dioxus::prelude::*;
 
+pub mod settings_search;
+
 /// Native root semantics of a shared card, including lists and reading items.
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
 pub enum CardElement {
