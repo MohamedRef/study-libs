@@ -2,10 +2,12 @@
 resolver = "3"
 members = [
     "crates/anki",
+    "crates/assessment",
     "crates/lesson-scheduler",
     "crates/platform",
     "crates/review",
     "crates/shell",
+    "crates/sql",
     "crates/storage",
     "crates/sync",
     "crates/testkit",

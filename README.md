@@ -15,11 +15,21 @@ API. The apps own their curriculum, settings, interface and release pipeline.
 | `study-testkit` | [crates/testkit](crates/testkit) | Versioned wire compatibility checks |
 | `study-ui` | [crates/ui](crates/ui) | Semantic cards, card buttons and navigation rows |
 | `study-sync` | [crates/sync](crates/sync) | Sync retry backoff with product-owned limits |
+| `study-assessment` | [crates/assessment](crates/assessment) | Stable seed and option ordering for medical exams and exports |
+| `study-sql` | [crates/sql](crates/sql) | SQLite value types, caller-owned schema steps and the Durable Object adapter |
 | `study-anki` | [crates/anki](crates/anki) | Genanki-compatible note identity and SQLite collection encoding |
+
+The optional SQL Worker adapter requires Rust 1.91 or newer. Product servers
+provide schema steps, query text, account policy and any storage bindings.
 
 The scheduler was extracted without behavior changes from the identical
 implementations in the three apps. The app continues to choose its eligible
 lessons, how much time to set aside for reviews, and which days have capacity.
+
+The [Dioxus CLI action](.github/actions/dx/action.yml) provides the same cached
+installer for all three app pipelines. Each calling workflow owns runner
+selection, the Dioxus version, build targets and publish steps. Pin the action
+to a reviewed commit alongside the Cargo dependencies.
 
 Consumers pin a full commit in Cargo.toml and commit Cargo.lock. Verify library
 changes with Cargo checks here, then update the pin and run the affected
