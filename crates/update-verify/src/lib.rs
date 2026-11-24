@@ -1,5 +1,7 @@
 //! Verify signed update documents before reading their product-defined format.
 
+pub mod bundle;
+
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD as BASE64;
 use ed25519_dalek::{Signature, Verifier};
