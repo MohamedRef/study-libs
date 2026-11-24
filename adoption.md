@@ -40,7 +40,8 @@ consumer pin for a rollback of the download progress integration.
 | Snapshot codec and verified macOS bundle swap | [#16](https://github.com/MohamedRef/study-libs/pull/16) | [#1456](https://github.com/MohamedRef/Batna-app/pull/1456) | [#865](https://github.com/MohamedRef/Steps-app/pull/865) | [#759](https://github.com/MohamedRef/Kabar-app/pull/759) |
 | Dioxus renderer, settings matching and review intervals | [#17](https://github.com/MohamedRef/study-libs/pull/17), [#18](https://github.com/MohamedRef/study-libs/pull/18) | [#1457](https://github.com/MohamedRef/Batna-app/pull/1457) | [#865](https://github.com/MohamedRef/Steps-app/pull/865) | [#760](https://github.com/MohamedRef/Kabar-app/pull/760) |
 | Anki archive writer | [#19](https://github.com/MohamedRef/study-libs/pull/19) | [#1457](https://github.com/MohamedRef/Batna-app/pull/1457) | [#865](https://github.com/MohamedRef/Steps-app/pull/865) | No Anki export |
-| Today agenda, remaining work and progress UI | [#20](https://github.com/MohamedRef/study-libs/pull/20), [#21](https://github.com/MohamedRef/study-libs/pull/21), [#22](https://github.com/MohamedRef/study-libs/pull/22) | [#1457](https://github.com/MohamedRef/Batna-app/pull/1457) | [#866](https://github.com/MohamedRef/Steps-app/pull/866) | [#761](https://github.com/MohamedRef/Kabar-app/pull/761) |
+| Today agenda, remaining work and progress UI | [#20](https://github.com/MohamedRef/study-libs/pull/20), [#21](https://github.com/MohamedRef/study-libs/pull/21), [#22](https://github.com/MohamedRef/study-libs/pull/22), [#24](https://github.com/MohamedRef/study-libs/pull/24), [#25](https://github.com/MohamedRef/study-libs/pull/25) | [#1457](https://github.com/MohamedRef/Batna-app/pull/1457) | [#866](https://github.com/MohamedRef/Steps-app/pull/866) | [#761](https://github.com/MohamedRef/Kabar-app/pull/761) |
+| UI source audit | [#26](https://github.com/MohamedRef/study-libs/pull/26) | [#1458](https://github.com/MohamedRef/Batna-app/pull/1458) | [#867](https://github.com/MohamedRef/Steps-app/pull/867) | [#762](https://github.com/MohamedRef/Kabar-app/pull/762) |
 
 ### Today ownership
 
@@ -52,7 +53,8 @@ consumer pin for a rollback of the download progress integration.
   daily-time control behavior, and progress indicators. Apps supply localized
   content and call their own lesson and assessment routes.
 - Steps and Batna choose active courses, build the exam calendar, and protect
-  the active question session. Kabar supplies curriculum levels, Coach
+  the active question session. Each app owns its Today composition and
+  localized content. Kabar supplies curriculum levels, Coach
   activities and minutes, and its exercise flow. Each app owns its study
   records, theme and settings storage.
 
