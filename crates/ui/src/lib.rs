@@ -6,7 +6,7 @@ use dioxus::prelude::*;
 mod agenda;
 pub use agenda::{
     AGENDA_CSS, AgendaLessonRow, AgendaOption, AgendaOverview, AgendaSelect, LessonAgendaCard,
-    StudyProgress,
+    StudyProgress, agenda_duration_options,
 };
 
 pub mod settings_search;

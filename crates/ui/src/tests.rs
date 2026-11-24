@@ -242,3 +242,17 @@ fn agenda_picker_shows_the_current_value_without_rendering_future_options() {
     assert!(html.contains("<bdi>النهارده</bdi>"), "{html}");
     assert!(!html.contains("بكره"), "{html}");
 }
+
+#[test]
+fn agenda_duration_options_keep_a_saved_custom_value() {
+    let options = agenda_duration_options(50, |minutes| format!("{minutes} د"));
+    let index = options
+        .iter()
+        .position(|option| option.value == 50)
+        .unwrap();
+    assert_eq!(options[index].label, "50 د");
+    assert_eq!(
+        (options[index - 1].value, options[index + 1].value),
+        (45, 60)
+    );
+}

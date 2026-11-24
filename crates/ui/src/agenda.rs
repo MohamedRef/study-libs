@@ -68,6 +68,23 @@ pub struct AgendaOption {
     pub label: String,
 }
 
+pub fn agenda_duration_options(
+    current: usize,
+    format: impl Fn(usize) -> String,
+) -> Vec<AgendaOption> {
+    let mut minutes = vec![5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 360, 480, 720];
+    if let Err(index) = minutes.binary_search(&current) {
+        minutes.insert(index, current);
+    }
+    minutes
+        .into_iter()
+        .map(|value| AgendaOption {
+            value,
+            label: format(value),
+        })
+        .collect()
+}
+
 /// Compact single-choice disclosure that inherits the host app's theme.
 #[component]
 pub fn AgendaSelect(
