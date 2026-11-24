@@ -39,3 +39,5 @@ jobs:
           grep -F 'data-result="passed"' lesson-layout-result.html
       - name: Check compact sheet snap and dismissal rules
         run: node crates/shell/tests/sheet-stops.cjs
+      - name: Check Back navigation through the WebView and settings overlays
+        run: node --test crates/shell/tests/system-back.cjs
