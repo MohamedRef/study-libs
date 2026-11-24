@@ -227,17 +227,22 @@ fn study_progress_exposes_bounded_values_in_both_shapes() {
 
 #[test]
 fn agenda_picker_shows_the_current_value_without_rendering_future_options() {
-    let html = dioxus::ssr::render_element(rsx! {
-        AgendaSelect {
-            label: "يوم الخطة",
-            value: 0,
-            options: vec![
-                AgendaOption { value: 0, label: "النهارده".into() },
-                AgendaOption { value: 1, label: "بكره".into() },
-            ],
-            on_select: move |_| {},
+    fn app() -> Element {
+        rsx! {
+            AgendaSelect {
+                label: "يوم الخطة",
+                value: 0,
+                options: vec![
+                    AgendaOption { value: 0, label: "النهارده".into() },
+                    AgendaOption { value: 1, label: "بكره".into() },
+                ],
+                on_select: move |_| {},
+            }
         }
-    });
+    }
+    let mut dom = VirtualDom::new(app);
+    dom.rebuild_in_place();
+    let html = dioxus::ssr::render(&dom);
     assert!(html.contains("aria-expanded=\"false\""), "{html}");
     assert!(html.contains("<bdi>النهارده</bdi>"), "{html}");
     assert!(!html.contains("بكره"), "{html}");
