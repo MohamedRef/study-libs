@@ -26,8 +26,8 @@ pub fn write_apkg<'a>(
     }
     zip.start_file("media", deflated)
         .map_err(|err| err.to_string())?;
-    zip.write_all(index.to_string().as_bytes())
-        .map_err(|err| err.to_string())?;
+    let index = serde_json::to_vec(&index).map_err(|err| err.to_string())?;
+    zip.write_all(&index).map_err(|err| err.to_string())?;
     Ok(zip.finish().map_err(|err| err.to_string())?.into_inner())
 }
 
