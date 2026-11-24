@@ -69,6 +69,17 @@ screens. Kabar owns its language-specific learning activities and curriculum.
 Keep app-specific release identities with their owners. The
 [adoption register](adoption.md) records portions already shared.
 
+### Evidence from phase 1
+
+- Row 1 shares the toolchain installer and calendar versioning action. The
+  local release command, signing, package checks and other release scripts
+  still require migration or an explicit product boundary.
+- Row 2 uses the common source audit in all three apps. App-specific policies
+  and behavioral screen tests remain with their products.
+- Row 3 shares the WebView controller, Rust route history, Settings keyboard
+  boundary and Settings navigation. The native Kotlin bridge and on-device
+  Back validation remain app work.
+
 ## Keeping consumers current
 
 1. Review the shared change here with tests for the behavior and a note about

@@ -42,6 +42,8 @@ consumer pin for a rollback of the download progress integration.
 | Anki archive writer | [#19](https://github.com/MohamedRef/study-libs/pull/19) | [#1457](https://github.com/MohamedRef/Batna-app/pull/1457) | [#865](https://github.com/MohamedRef/Steps-app/pull/865) | No Anki export |
 | Today agenda, remaining work and progress UI | [#20](https://github.com/MohamedRef/study-libs/pull/20), [#21](https://github.com/MohamedRef/study-libs/pull/21), [#22](https://github.com/MohamedRef/study-libs/pull/22), [#24](https://github.com/MohamedRef/study-libs/pull/24), [#25](https://github.com/MohamedRef/study-libs/pull/25) | [#1457](https://github.com/MohamedRef/Batna-app/pull/1457) | [#866](https://github.com/MohamedRef/Steps-app/pull/866) | [#761](https://github.com/MohamedRef/Kabar-app/pull/761) |
 | UI source audit | [#26](https://github.com/MohamedRef/study-libs/pull/26) | [#1458](https://github.com/MohamedRef/Batna-app/pull/1458) | [#867](https://github.com/MohamedRef/Steps-app/pull/867) | [#762](https://github.com/MohamedRef/Kabar-app/pull/762) |
+| WebView Back and Settings keyboard | [#28](https://github.com/MohamedRef/study-libs/pull/28), [#29](https://github.com/MohamedRef/study-libs/pull/29) | [#1459](https://github.com/MohamedRef/Batna-app/pull/1459) | [#868](https://github.com/MohamedRef/Steps-app/pull/868) | [#763](https://github.com/MohamedRef/Kabar-app/pull/763) |
+| Calendar versioning in CI | [#30](https://github.com/MohamedRef/study-libs/pull/30) | [#1460](https://github.com/MohamedRef/Batna-app/pull/1460) | [#869](https://github.com/MohamedRef/Steps-app/pull/869) | [#764](https://github.com/MohamedRef/Kabar-app/pull/764) |
 
 ### Today ownership
 
