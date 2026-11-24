@@ -7,6 +7,7 @@ fn item(order: usize, group: &str, reference: &str, done: bool) -> LessonCardIte
         group_title: group.into(),
         title: "Same title".into(),
         minutes: "7".into(),
+        minute_unit: "min".into(),
         duration: "7 min".into(),
         reference: reference.into(),
         note: String::new(),
@@ -33,6 +34,7 @@ fn next_lesson_stays_visible_and_duplicate_titles_keep_their_references() {
     assert!(html.find("<details").unwrap() < html.find("Intro slides").unwrap());
     assert!(!html.contains("Single reference"));
     assert!(html.contains("aria-label=\"7 min\""));
-    assert!(html.contains("aria-hidden=\"true\">7</bdi>"));
+    assert!(html.contains("<bdi>7</bdi>"));
+    assert!(html.contains("class=\"study-lesson-badge-unit\">min</bdi>"));
     assert!(html.contains("aria-label=\"Finished\""));
 }
