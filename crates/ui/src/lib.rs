@@ -131,3 +131,55 @@ pub const LESSON_LAYOUT_CSS: &str = include_str!("lesson-layout.css");
 /// Focus the active medical lesson step and bring its explanation into the
 /// readable area between the sticky lesson controls.
 pub const MEDICAL_STEP_FOCUS_JS: &str = include_str!("../assets/medical-step-focus.js");
+
+/// Settings navigation chrome shared by the three settings surfaces. The
+/// owning app filters entries, chooses their labels, and handles selection.
+#[component]
+pub fn SettingsIndex(
+    mut query: Signal<String>,
+    search_label: String,
+    sections_label: String,
+    empty_label: String,
+    clear_label: String,
+    is_empty: bool,
+    #[props(default)] clear_class: Option<String>,
+    #[props(default)] profile: Option<Element>,
+    children: Element,
+) -> Element {
+    rsx! {
+        aside { class: "settings-index",
+            div { class: "settings-tools",
+                input {
+                    class: "settings-search", r#type: "search",
+                    aria_label: search_label.clone(), placeholder: search_label,
+                    value: "{query}", oninput: move |event| query.set(event.value()),
+                }
+            }
+            nav { class: "settings-sections", aria_label: sections_label,
+                {profile}
+                {children}
+                if is_empty {
+                    div { class: "settings-empty", role: "status",
+                        p { {empty_label} }
+                        button {
+                            r#type: "button",
+                            class: clear_class,
+                            onclick: move |_| query.set(String::new()),
+                            {clear_label}
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// A named group of settings rows. Hide an empty group in the host's filter
+/// so it does not create a heading without any available destinations.
+#[component]
+pub fn SettingsGroup(title: String, children: Element) -> Element {
+    rsx! {
+        div { class: "section-head", h2 { {title} } }
+        Card { class: "grouped", {children} }
+    }
+}
