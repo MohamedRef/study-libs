@@ -27,9 +27,39 @@ pub fn training_prefixes<R: Clone>(
     ends.into_iter().map(move |end| reviews[..end].to_vec())
 }
 
+/// The amount of time to the next review, measured either from the
+/// answer itself or in the app's local study calendar.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ReviewDelay {
+    Millis(i64),
+    StudyDays(i64),
+}
+
+/// Match the established FSRS due-date rounding. Short intervals have a
+/// ten-minute minimum. The app supplies the actual start of a study day.
+pub fn review_delay(interval_days: f32) -> ReviewDelay {
+    const DAY_MS: i64 = 86_400_000;
+    const MIN_SHORT_INTERVAL_MS: i64 = 10 * 60_000;
+    if interval_days < 1.0 {
+        ReviewDelay::Millis(((interval_days * DAY_MS as f32) as i64).max(MIN_SHORT_INTERVAL_MS))
+    } else {
+        ReviewDelay::StudyDays(interval_days.round() as i64)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn review_delay_preserves_short_intervals_and_study_day_rounding() {
+        assert_eq!(review_delay(0.0), ReviewDelay::Millis(600_000));
+        assert_eq!(review_delay(0.25), ReviewDelay::Millis(21_600_000));
+        assert_eq!(review_delay(1.0), ReviewDelay::StudyDays(1));
+        assert_eq!(review_delay(1.49), ReviewDelay::StudyDays(1));
+        assert_eq!(review_delay(1.5), ReviewDelay::StudyDays(2));
+        assert_eq!(review_delay(3650.0), ReviewDelay::StudyDays(3650));
+    }
 
     #[test]
     fn historical_replay_preserves_short_term_steps_and_training_prefixes() {
