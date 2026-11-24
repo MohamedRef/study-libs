@@ -94,8 +94,8 @@ pub fn AgendaSelect(
     on_select: EventHandler<usize>,
     #[props(default)] compact: bool,
 ) -> Element {
-    let mut open = use_signal(|| false);
-    let mut trigger = use_signal(|| None::<std::rc::Rc<MountedData>>);
+    let mut open = use_hook(|| Signal::new(false));
+    let mut trigger = use_hook(|| Signal::new(None::<std::rc::Rc<MountedData>>));
     let close = move || {
         let mut open = open;
         open.set(false);

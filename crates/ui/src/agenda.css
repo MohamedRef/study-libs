@@ -68,6 +68,7 @@
 }
 .study-agenda-trigger[aria-expanded="true"] .study-agenda-chevron { transform: rotate(225deg); }
 .study-agenda-options {
+  box-sizing: border-box;
   display: grid;
   gap: .3rem;
   max-block-size: min(40vh, 15rem);
