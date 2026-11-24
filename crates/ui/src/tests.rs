@@ -186,3 +186,24 @@ fn action_rows_isolate_mixed_direction_titles_and_mark_the_current_page() {
     }
     assert_eq!(html.matches("<small>").count(), 1, "{html}");
 }
+
+#[test]
+fn agenda_pairs_each_localized_label_with_an_isolated_value() {
+    let html = dioxus::ssr::render_element(rsx! {
+        AgendaOverview {
+            lessons_label: "الدروس المتبقية",
+            lessons_value: "٣",
+            time_label: "وقت الدروس",
+            time_value: "٢٥ دقيقة",
+        }
+    });
+    for node in [
+        "<dl ",
+        "<dt>الدروس المتبقية</dt>",
+        "<dt>وقت الدروس</dt>",
+        "<bdi>٣</bdi>",
+        "<bdi>٢٥ دقيقة</bdi>",
+    ] {
+        assert!(html.contains(node), "missing {node}: {html}");
+    }
+}
