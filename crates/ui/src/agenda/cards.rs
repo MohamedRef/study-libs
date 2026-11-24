@@ -8,6 +8,8 @@ pub struct LessonCardItem {
     pub title: String,
     /// Minute count formatted with the learner's digits.
     pub minutes: String,
+    /// Short unit label visible under the count.
+    pub minute_unit: String,
     /// Localized duration read by assistive technology and shown on hover.
     pub duration: String,
     pub reference: String,
@@ -92,7 +94,10 @@ fn LessonCardAction(
                     if item.done { span { aria_label: done_label, role: "img", "✓" } }
                     else {
                         span { role: "img", aria_label: "{item.duration}", title: "{item.duration}",
-                            bdi { aria_hidden: "true", "{item.minutes}" }
+                            span { class: "study-lesson-badge-value", aria_hidden: "true",
+                                bdi { "{item.minutes}" }
+                                bdi { class: "study-lesson-badge-unit", "{item.minute_unit}" }
+                            }
                         }
                     }
                 }
