@@ -224,3 +224,21 @@ fn study_progress_exposes_bounded_values_in_both_shapes() {
         assert!(html.contains(value), "missing {value}: {html}");
     }
 }
+
+#[test]
+fn agenda_picker_shows_the_current_value_without_rendering_future_options() {
+    let html = dioxus::ssr::render_element(rsx! {
+        AgendaSelect {
+            label: "يوم الخطة",
+            value: 0,
+            options: vec![
+                AgendaOption { value: 0, label: "النهارده".into() },
+                AgendaOption { value: 1, label: "بكره".into() },
+            ],
+            on_select: move |_| {},
+        }
+    });
+    assert!(html.contains("aria-expanded=\"false\""), "{html}");
+    assert!(html.contains("<bdi>النهارده</bdi>"), "{html}");
+    assert!(!html.contains("بكره"), "{html}");
+}

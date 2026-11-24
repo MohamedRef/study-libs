@@ -5,7 +5,7 @@ use dioxus::prelude::*;
 
 mod agenda;
 pub use agenda::{
-    AGENDA_CSS, AgendaDays, AgendaLessonRow, AgendaOverview, AgendaSelect, LessonAgendaCard,
+    AGENDA_CSS, AgendaLessonRow, AgendaOption, AgendaOverview, AgendaSelect, LessonAgendaCard,
     StudyProgress,
 };
 
