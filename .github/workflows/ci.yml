@@ -41,3 +41,5 @@ jobs:
         run: node crates/shell/tests/sheet-stops.cjs
       - name: Check Back navigation through the WebView and settings overlays
         run: node --test crates/shell/tests/system-back.cjs
+      - name: Check release and preview versioning against Git fixtures
+        run: bash .github/actions/release-version/test.sh
