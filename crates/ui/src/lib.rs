@@ -3,6 +3,9 @@
 
 use dioxus::prelude::*;
 
+mod agenda;
+pub use agenda::{AGENDA_CSS, AgendaOverview};
+
 pub mod settings_search;
 
 /// Native root semantics of a shared card, including lists and reading items.

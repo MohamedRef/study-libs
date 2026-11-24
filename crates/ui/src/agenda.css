@@ -1,0 +1,43 @@
+.study-agenda-overview,
+.study-agenda-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .5rem;
+  margin: .65rem 0;
+}
+.study-agenda-overview > div {
+  display: flex;
+  flex-direction: column;
+  gap: .15rem;
+  padding: .55rem .75rem;
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  border-radius: .75rem;
+}
+.study-agenda-overview dt {
+  font-size: .85em;
+  overflow-wrap: anywhere;
+}
+.study-agenda-overview dd {
+  margin: 0;
+  font-size: 1.1em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.study-agenda-controls {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+}
+.study-agenda-controls > label {
+  display: grid;
+  gap: .25rem;
+  min-inline-size: 0;
+  font-size: .875em;
+}
+.study-agenda-controls select {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: var(--target, 2.75rem);
+  padding-inline: .5rem;
+  border-radius: .5rem;
+  font-size: 1rem;
+}
