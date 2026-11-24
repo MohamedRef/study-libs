@@ -103,3 +103,23 @@
 .study-progress-track > .progress-fill {
   display: block;
 }
+
+ul.study-agenda-preview {
+  display: grid;
+  gap: .45rem;
+  padding: 0;
+  margin-block: .65rem;
+  list-style: none;
+}
+.study-agenda-preview li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .15rem .75rem;
+  padding-block: .22rem;
+  border-block-end: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+}
+.study-agenda-preview small { opacity: .85; }
+.study-agenda-preview button { text-align: start; }
+.td-lesson-plan .study-agenda-preview button { color: inherit; }

@@ -9,6 +9,9 @@ pub use agenda::{
     StudyProgress, agenda_duration_options,
 };
 
+mod calendar;
+pub use calendar::{CalendarDay, CalendarMonth, StudyCalendar, calendar_months};
+
 pub mod settings_search;
 
 /// Native root semantics of a shared card, including lists and reading items.

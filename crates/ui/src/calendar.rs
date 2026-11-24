@@ -1,0 +1,129 @@
+use dioxus::prelude::*;
+
+pub const CALENDAR_CSS: &str = include_str!("calendar.css");
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CalendarDay {
+    pub date: i32,
+    pub number: String,
+    pub label: String,
+    pub planned: u8,
+    pub completed: u8,
+    pub deadline: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CalendarMonth {
+    pub label: String,
+    pub leading: usize,
+    pub days: Vec<CalendarDay>,
+}
+
+/// Groups a contiguous calendar by civil month. The app supplies its local
+/// date conversion and labels, so changing the view cannot change study days.
+pub fn calendar_months(
+    start: i32,
+    end: i32,
+    month_start: impl Fn(i32) -> (bool, usize, String),
+    day: impl Fn(i32) -> CalendarDay,
+) -> Vec<CalendarMonth> {
+    let mut months: Vec<CalendarMonth> = Vec::new();
+    for date in start..=end {
+        let (first, leading, label) = month_start(date);
+        if first || months.is_empty() {
+            months.push(CalendarMonth {
+                label,
+                leading,
+                days: Vec::new(),
+            });
+        }
+        months.last_mut().unwrap().days.push(day(date));
+    }
+    months
+}
+
+#[component]
+pub fn StudyCalendar(
+    title: String,
+    months: Vec<CalendarMonth>,
+    weekdays: [String; 7],
+    today: i32,
+    mut selected: Signal<i32>,
+    previous: String,
+    next: String,
+    today_label: String,
+    planned_label: String,
+    completed_label: String,
+    deadline_label: String,
+    children: Element,
+) -> Element {
+    let picked = selected();
+    let index = months
+        .iter()
+        .position(|m| m.days.iter().any(|d| d.date == picked))
+        .or_else(|| {
+            months
+                .iter()
+                .position(|m| m.days.iter().any(|d| d.date == today))
+        })
+        .unwrap_or_default();
+    let Some(month) = months.get(index) else {
+        return rsx! {};
+    };
+    let picked = if month.days.iter().any(|day| day.date == picked) {
+        picked
+    } else {
+        today
+    };
+    let prev_day = index.checked_sub(1).map(|i| months[i].days[0].date);
+    let next_day = months.get(index + 1).map(|m| m.days[0].date);
+    rsx! {
+        crate::Card { class: "study-calendar",
+            style { {CALENDAR_CSS} }
+            h2 { {title} }
+            div { class: "study-calendar-nav",
+                button { r#type: "button", disabled: prev_day.is_none(),
+                    aria_label: previous.clone(), title: previous, class: "study-calendar-prev",
+                    onclick: move |_| { if let Some(date) = prev_day { selected.set(date); } },
+                    span { aria_hidden: "true", "‹" }
+                }
+                strong { aria_live: "polite", {month.label.clone()} }
+                button { r#type: "button", disabled: next_day.is_none(),
+                    aria_label: next.clone(), title: next, class: "study-calendar-next",
+                    onclick: move |_| { if let Some(date) = next_day { selected.set(date); } },
+                    span { aria_hidden: "true", "›" }
+                }
+                button { r#type: "button", class: "study-calendar-today",
+                    onclick: move |_| selected.set(today), {today_label}
+                }
+            }
+            div { class: "study-calendar-grid",
+                for (i, weekday) in weekdays.iter().enumerate() {
+                    span { key: "weekday-{i}", class: "study-calendar-weekday", {weekday.clone()} }
+                }
+                for i in 0..month.leading {
+                    span { key: "blank-{i}", aria_hidden: "true" }
+                }
+                for day in &month.days {
+                    {
+                        let date = day.date;
+                        rsx! { button { key: "{date}", r#type: "button",
+                            class: "study-calendar-day", aria_label: day.label.clone(), title: day.label.clone(),
+                            aria_pressed: picked == date, aria_current: if today == date { "date" } else { "false" },
+                            "data-planned": day.planned.min(4), "data-completed": day.completed.min(4),
+                            "data-deadline": day.deadline,
+                            onclick: move |_| selected.set(date),
+                            bdi { {day.number.clone()} }
+                        } }
+                    }
+                }
+            }
+            div { class: "study-calendar-legend",
+                span { i { class: "study-calendar-planned", aria_hidden: "true" } {planned_label} }
+                span { i { class: "study-calendar-completed", aria_hidden: "true" } {completed_label} }
+                span { i { class: "study-calendar-deadline", aria_hidden: "true" } {deadline_label} }
+            }
+            div { class: "study-calendar-detail", {children} }
+        }
+    }
+}

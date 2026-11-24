@@ -36,15 +36,14 @@ pub struct Agenda {
     pub unassigned_minutes: u32,
 }
 
-/// Schedule the calendar and summarize the selected day. Work completed today
-/// still occupies its allotted time, but no longer counts as remaining.
-pub fn agenda(
+/// Allocate named work through the deadline. The current day's lineup
+/// stays intact when a lesson is finished. Future days redistribute only
+/// outstanding work and never allocate lessons on protected practice days.
+pub fn agendas(
     work: &[LessonWork],
     days: &[DayBudget],
-    selected: usize,
     is_done: impl Fn(usize) -> bool,
-) -> Option<Agenda> {
-    let index = selected.min(days.len().checked_sub(1)?);
+) -> Vec<Agenda> {
     let capacity: Vec<_> = days
         .iter()
         .map(|day| {
@@ -55,34 +54,72 @@ pub fn agenda(
             }
         })
         .collect();
-    let schedule = schedule(work, &capacity);
-    let portions = schedule.days.into_iter().nth(index)?;
-    let mut lessons_left = 0;
-    let mut minutes_left = 0;
-    let mut next_lesson = None;
-    let mut assigned_minutes: u32 = 0;
-    for portion in &portions {
-        assigned_minutes += portion.minutes;
-        if !is_done(portion.lesson) {
-            lessons_left += 1;
-            minutes_left += portion.minutes;
-            next_lesson.get_or_insert(portion.lesson);
+    let Some((_, future)) = capacity.split_first() else {
+        return Vec::new();
+    };
+    let initial = schedule(work, &capacity);
+    let mut initial_days = initial.days.into_iter();
+    let portions = initial_days.next().unwrap_or_default();
+    let completed: Vec<_> = (0..work.len()).map(is_done).collect();
+    let (later, unassigned_minutes) = if completed.contains(&true) {
+        let mut outstanding = work.to_vec();
+        for (lesson, done) in outstanding.iter_mut().zip(&completed) {
+            if *done {
+                lesson.minutes = 0;
+            }
         }
-    }
-    let budget = days[index];
-    Some(Agenda {
-        index,
-        portions,
-        lessons_left,
-        minutes_left,
-        next_lesson,
-        practice_minutes: if budget.practice {
-            budget.minutes.saturating_sub(assigned_minutes)
-        } else {
-            0
-        },
-        unassigned_minutes: schedule.unassigned_minutes,
-    })
+        for portion in &portions {
+            let minutes = &mut outstanding[portion.lesson].minutes;
+            *minutes = minutes.saturating_sub(portion.minutes);
+        }
+        let future = schedule(&outstanding, future);
+        (future.days, future.unassigned_minutes)
+    } else {
+        (initial_days.collect(), initial.unassigned_minutes)
+    };
+    let calendar = std::iter::once(portions).chain(later);
+    days.iter()
+        .zip(calendar)
+        .enumerate()
+        .map(|(index, (budget, portions))| {
+            let mut lessons_left = 0;
+            let mut minutes_left = 0;
+            let mut next_lesson = None;
+            let mut assigned_minutes = 0;
+            for portion in &portions {
+                assigned_minutes += portion.minutes;
+                if !completed[portion.lesson] {
+                    lessons_left += 1;
+                    minutes_left += portion.minutes;
+                    next_lesson.get_or_insert(portion.lesson);
+                }
+            }
+            Agenda {
+                index,
+                portions,
+                lessons_left,
+                minutes_left,
+                next_lesson,
+                practice_minutes: if budget.practice {
+                    budget.minutes.saturating_sub(assigned_minutes)
+                } else {
+                    0
+                },
+                unassigned_minutes,
+            }
+        })
+        .collect()
+}
+
+/// Schedule the calendar and summarize the selected day.
+pub fn agenda(
+    work: &[LessonWork],
+    days: &[DayBudget],
+    selected: usize,
+    is_done: impl Fn(usize) -> bool,
+) -> Option<Agenda> {
+    let index = selected.min(days.len().checked_sub(1)?);
+    agendas(work, days, is_done).into_iter().nth(index)
 }
 
 pub fn unfinished_lesson_minutes(minutes: u32, steps: usize, completed_steps: usize) -> u32 {
@@ -227,6 +264,39 @@ mod tests {
         assert_eq!(today.next_lesson, Some(1));
         assert_eq!(today.practice_minutes, 5);
         assert!(agenda(&work, &[], 0, |_| false).is_none());
+    }
+
+    #[test]
+    fn calendar_keeps_todays_lineup_and_excludes_completed_lessons_from_future_days() {
+        let work = [work("a", 12), work("b", 4)];
+        let learn = DayBudget {
+            minutes: 9,
+            new_lessons: true,
+            practice: true,
+        };
+        let practice = DayBudget {
+            minutes: 9,
+            new_lessons: false,
+            practice: true,
+        };
+        let calendar = agendas(&work, &[learn, practice, learn], |lesson| lesson == 0);
+        assert_eq!(
+            calendar[0].portions,
+            vec![Portion {
+                lesson: 0,
+                minutes: 6
+            }]
+        );
+        assert_eq!(calendar[0].lessons_left, 0);
+        assert_eq!(calendar[1].practice_minutes, 9);
+        assert_eq!(
+            calendar[2].portions,
+            vec![Portion {
+                lesson: 1,
+                minutes: 4
+            }]
+        );
+        assert_eq!(calendar[2].unassigned_minutes, 0);
     }
 
     #[test]
