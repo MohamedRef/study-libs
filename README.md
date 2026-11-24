@@ -26,6 +26,11 @@ The scheduler was extracted without behavior changes from the identical
 implementations in the three apps. The app continues to choose its eligible
 lessons, how much time to set aside for reviews, and which days have capacity.
 
+The [Dioxus CLI action](.github/actions/dx/action.yml) provides the same cached
+installer for all three app pipelines. Each calling workflow owns runner
+selection, the Dioxus version, build targets and publish steps. Pin the action
+to a reviewed commit alongside the Cargo dependencies.
+
 Consumers pin a full commit in Cargo.toml and commit Cargo.lock. Verify library
 changes with Cargo checks here, then update the pin and run the affected
 applications' checks. An app releases the new revision through its own pipeline.

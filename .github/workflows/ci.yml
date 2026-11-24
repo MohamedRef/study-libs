@@ -27,7 +27,7 @@ jobs:
         with:
           toolchain: '1.92'
           targets: wasm32-unknown-unknown
-      - run: cargo check -p study-sql --features worker --locked --target wasm32-unknown-unknown
+      - run: cargo +1.92 check -p study-sql --features worker --locked --target wasm32-unknown-unknown
   lesson-layout:
     runs-on: ubuntu-latest
     steps:
