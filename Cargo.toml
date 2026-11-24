@@ -16,6 +16,10 @@ members = [
     "crates/update-verify",
 ]
 
+# The renderer patches are independent Cargo packages. Their consumer builds
+# pin them separately from the study packages to avoid needless rebuilds.
+exclude = ["vendor/dioxus-desktop", "vendor/dioxus-interpreter-js"]
+
 [workspace.package]
 edition = "2024"
 rust-version = "1.90"
