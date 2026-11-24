@@ -22,6 +22,53 @@ theme through an adapter.
 Create a package when consumers can agree on its inputs, outputs and compatibility
 rules. Keep product-specific rendering, curriculum and settings in the owning app.
 
+## Remaining migration inventory
+
+This is the sequencing baseline agreed for the next batches. The line counts
+are inventory estimates before comparison with the adoption register. The
+listed rows total 4,530 lines across all three apps and 43,550 across Steps and
+Batna. Recount remaining implementation at the pinned revisions when starting
+each row. A row closes when its consumers have adopted it and passed their
+checks.
+
+| Phase | Rows | Listed lines | Acceptance |
+| --- | --- | ---: | --- |
+| 1 | 1, 2, 3, 8, 9, 10, 13 | 10,780 | Verify side-by-side behavior and keep each app's build, back and overlay rules. |
+| 2 | 4, 5, 11, 12, 14, 15, 22 | 10,840 | Exercise download states, durable queue behavior, layout, and existing content. |
+| 3 | 16, 17, 21 | 12,600 | Run lesson, update and study flows through their real entry points, including failure and resume. |
+| 4 | 6, 7, 18, 19, 20 | 13,860 | Establish released-version fixtures before moving auth, sync, scheduling or storage. |
+
+| Row | Consumers | Capability |
+| --- | --- | --- |
+| 1 | All three | Release and CI scripts |
+| 2 | All three | Checks for interactive controls with no action |
+| 3 | All three | Android Back and settings panel |
+| 4 | All three | Update screens and changelog |
+| 5 | All three | Saving and sync queue |
+| 6 | All three | Server authentication |
+| 7 | All three | Sync protocol |
+| 8 | Steps and Batna | Reminders, speech, background work and web helpers |
+| 9 | Steps and Batna | Statistics and charts |
+| 10 | Steps and Batna | Settings, personal questions and catch-up planner |
+| 11 | Steps and Batna | Cases and lectures |
+| 12 | Steps and Batna | Oral review |
+| 13 | Steps and Batna | Glossary and notes sheets |
+| 14 | Steps and Batna | Device service and web adapter |
+| 15 | Steps and Batna | Shared CSS |
+| 16 | Steps and Batna | Lesson player |
+| 17 | Steps and Batna | Updater |
+| 18 | Steps and Batna | Sync engine |
+| 19 | Steps and Batna | Scheduling and grading |
+| 20 | Steps and Batna | Persistence and database |
+| 21 | Steps and Batna | Study session |
+| 22 | Steps and Batna | Content tools |
+
+Each app owns the Today screen, its composition, content, localized copy and
+routes. Shared agenda controls, layout and calculations are imported by those
+screens. Kabar owns its language-specific learning activities and curriculum.
+Keep app-specific release identities with their owners. The
+[adoption register](adoption.md) records portions already shared.
+
 ## Keeping consumers current
 
 1. Review the shared change here with tests for the behavior and a note about
