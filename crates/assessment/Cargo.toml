@@ -1,0 +1,11 @@
+[package]
+name = "study-assessment"
+version = "0.1.0"
+description = "Seeded question ordering for medical assessment and export"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true

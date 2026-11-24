@@ -15,7 +15,12 @@ API. The apps own their curriculum, settings, interface and release pipeline.
 | `study-testkit` | [crates/testkit](crates/testkit) | Versioned wire compatibility checks |
 | `study-ui` | [crates/ui](crates/ui) | Semantic cards, card buttons and navigation rows |
 | `study-sync` | [crates/sync](crates/sync) | Sync retry backoff with product-owned limits |
+| `study-assessment` | [crates/assessment](crates/assessment) | Stable seed and option ordering for medical exams and exports |
+| `study-sql` | [crates/sql](crates/sql) | SQLite value types, caller-owned schema steps and the Durable Object adapter |
 | `study-anki` | [crates/anki](crates/anki) | Genanki-compatible note identity and SQLite collection encoding |
+
+The optional SQL Worker adapter requires Rust 1.91 or newer. Product servers
+provide schema steps, query text, account policy and any storage bindings.
 
 The scheduler was extracted without behavior changes from the identical
 implementations in the three apps. The app continues to choose its eligible

@@ -1,0 +1,27 @@
+[package]
+name = "study-sql"
+version = "0.1.0"
+description = "SQLite primitives for study app services"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+worker = ["dep:worker"]
+test-support = ["dep:rusqlite"]
+
+[dependencies]
+thiserror = "2"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+worker = { version = "0.8.7", optional = true }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+rusqlite = { version = "0.41", features = ["bundled"], optional = true }
+
+[dev-dependencies]
+rusqlite = { version = "0.41", features = ["bundled"] }

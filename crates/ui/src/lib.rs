@@ -127,3 +127,7 @@ mod tests;
 /// `data-study-split="columns"` on their parent. Full-width actions can
 /// use `data-study-split-part="full"`.
 pub const LESSON_LAYOUT_CSS: &str = include_str!("lesson-layout.css");
+
+/// Focus the active medical lesson step and bring its explanation into the
+/// readable area between the sticky lesson controls.
+pub const MEDICAL_STEP_FOCUS_JS: &str = include_str!("../assets/medical-step-focus.js");
