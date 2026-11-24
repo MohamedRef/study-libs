@@ -4,7 +4,7 @@
 use dioxus::prelude::*;
 
 mod agenda;
-pub use agenda::{AGENDA_CSS, AgendaOverview};
+pub use agenda::{AGENDA_CSS, AgendaLessonRow, AgendaOverview, LessonAgendaCard};
 
 pub mod settings_search;
 

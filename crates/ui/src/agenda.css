@@ -41,3 +41,12 @@
   border-radius: .5rem;
   font-size: 1rem;
 }
+.study-agenda-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.study-agenda-list .agenda-row > :first-child {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
