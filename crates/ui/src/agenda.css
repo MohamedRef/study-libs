@@ -27,7 +27,7 @@
 .study-agenda-controls {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
 }
-.study-agenda-controls > label {
+.study-agenda-controls label {
   display: grid;
   gap: .25rem;
   min-inline-size: 0;
@@ -40,6 +40,22 @@
   padding-inline: .5rem;
   border-radius: .5rem;
   font-size: 1rem;
+}
+.study-agenda-days {
+  align-self: end;
+  min-inline-size: 0;
+}
+.study-agenda-days > summary {
+  box-sizing: border-box;
+  min-block-size: var(--target, 2.75rem);
+  padding: .45rem .65rem;
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-radius: .5rem;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.study-agenda-days[open] > summary {
+  margin-block-end: .4rem;
 }
 .study-agenda-list {
   list-style: none;

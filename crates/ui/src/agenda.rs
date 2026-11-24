@@ -86,6 +86,25 @@ pub fn AgendaSelect(
     }
 }
 
+/// Keep the Today screen focused on the current date. The planner can expose
+/// the same day selector directly.
+#[component]
+pub fn AgendaDays(
+    label: String,
+    #[props(default)] always_visible: bool,
+    children: Element,
+) -> Element {
+    if always_visible {
+        return children;
+    }
+    rsx! {
+        details { class: "study-agenda-days",
+            summary { bdi { {label} } }
+            {children}
+        }
+    }
+}
+
 /// Show study progress in each app's chosen shape while sharing the same
 /// accessibility semantics and applying the same bounds.
 #[component]
