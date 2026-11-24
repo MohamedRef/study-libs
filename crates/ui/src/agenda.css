@@ -123,3 +123,58 @@ ul.study-agenda-preview {
 .study-agenda-preview small { opacity: .85; }
 .study-agenda-preview button { text-align: start; }
 .td-lesson-plan .study-agenda-preview button { color: inherit; }
+
+.study-lesson-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr));
+  align-items: start;
+  gap: .5rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.study-lesson-card {
+  min-inline-size: 0;
+  border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+  border-radius: var(--radius, .75rem);
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  padding: .35rem .55rem;
+}
+.study-lesson-card h4 { font-size: .85em; margin: 0; }
+.study-lesson-card .study-lesson-open {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: .4rem;
+  inline-size: 100%;
+  min-inline-size: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  padding: .25rem 0;
+  min-block-size: 2.75rem;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.study-lesson-entry { display: flex; align-items: center; gap: .35rem; }
+.study-lesson-copy { display: grid; min-inline-size: 0; font-size: .88em; overflow-wrap: anywhere; }
+.study-lesson-copy small { opacity: .85; }
+.study-lesson-duration { flex: none; white-space: nowrap; }
+.study-lesson-card details { border-block-start: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
+.study-lesson-card summary { min-block-size: 2rem; padding-block: .3rem; font-size: .8em; cursor: pointer; }
+.study-lesson-card summary bdi { margin-inline-start: .3em; font-weight: 700; }
+.study-lesson-card .study-lesson-test {
+  flex: none;
+  border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+  border-radius: .45rem;
+  background: none;
+  color: inherit;
+  min-block-size: 2.75rem;
+  font: inherit;
+  font-size: .75em;
+  padding-inline: .35rem;
+  cursor: pointer;
+}
+.study-lesson-card :is(button, summary):focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }

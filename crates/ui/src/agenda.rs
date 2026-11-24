@@ -1,3 +1,6 @@
+mod cards;
+pub use cards::{CompactLessonCards, LessonCardItem};
+
 use dioxus::prelude::*;
 
 /// The unfinished lesson count and its estimated study time. The app
