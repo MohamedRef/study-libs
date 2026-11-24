@@ -1,4 +1,6 @@
-//! Test-only helpers for confirming compatibility with a released JSON schema.
+//! Shared release compatibility and application regression checks.
+
+pub mod ui_audit;
 
 use serde::Serialize;
 use serde::de::DeserializeOwned;
