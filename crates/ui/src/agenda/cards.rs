@@ -57,7 +57,10 @@ pub fn CompactLessonCards(
                             done_label: done_label.clone(), on_open, test_label: test_label.clone(), on_test }
                         if extra > 0 {
                             details {
-                                summary { span { "{more_label}" } bdi { "+{extra}" } }
+                                summary {
+                                    onclick: move |event: MouseEvent| event.stop_propagation(),
+                                    span { "{more_label}" } bdi { "+{extra}" }
+                                }
                                 for (index, item) in group.iter().enumerate().filter(|(index, _)| *index != next) {
                                     LessonCardAction { key: "{index}-{item.id}", item: item.clone(), show_reference: duplicate(item),
                                         done_label: done_label.clone(), on_open, test_label: test_label.clone(), on_test }

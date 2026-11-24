@@ -252,6 +252,7 @@ ul.study-agenda-preview {
   .study-lesson-badge { inline-size: 1.8rem; block-size: 1.8rem; }
   .study-lesson-card summary {
     position: absolute;
+    z-index: 1;
     inset-block-start: 0;
     inset-inline-end: 0;
     display: grid;
