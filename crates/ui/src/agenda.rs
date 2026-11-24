@@ -94,11 +94,12 @@ pub fn StudyProgress(
     total: u32,
     #[props(default)] label: Option<String>,
     #[props(default)] ring: bool,
+    #[props(default)] empty_is_complete: bool,
 ) -> Element {
     let done = done.min(total);
     let percent = (u64::from(done) * 100)
         .checked_div(u64::from(total))
-        .unwrap_or(100);
+        .unwrap_or(if empty_is_complete { 100 } else { 0 });
     if ring {
         rsx! {
             div { class: "ring", role: "progressbar", aria_label: label,
@@ -109,7 +110,7 @@ pub fn StudyProgress(
         }
     } else {
         rsx! {
-            span { class: "progress", role: "progressbar", aria_label: label,
+            span { class: "progress study-progress-track", role: "progressbar", aria_label: label,
                 aria_valuemin: "0", aria_valuemax: "{total}", aria_valuenow: "{done}",
                 span { class: "progress-fill", style: "inline-size: {percent}%" }
             }

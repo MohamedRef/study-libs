@@ -50,3 +50,7 @@
   min-inline-size: 0;
   overflow-wrap: anywhere;
 }
+.study-progress-track,
+.study-progress-track > .progress-fill {
+  display: block;
+}
