@@ -1,0 +1,51 @@
+name: Study app release version
+description: Calculate or apply calendar release and preview versions
+inputs:
+  mode:
+    description: release, preview, or apply
+    required: true
+  version:
+    description: Version to write when mode is apply
+    required: false
+  stamp:
+    description: Write the calculated version into Cargo.toml
+    required: false
+    default: 'false'
+outputs:
+  version:
+    description: Calendar version
+    value: ${{ steps.version.outputs.version }}
+  build:
+    description: Commit count of the checked-out app when calculating a version
+    value: ${{ steps.version.outputs.build }}
+runs:
+  using: composite
+  steps:
+    - id: version
+      shell: bash
+      env:
+        ACTION_DIRECTORY: ${{ github.action_path }}
+        MODE: ${{ inputs.mode }}
+        INPUT_VERSION: ${{ inputs.version }}
+        STAMP_VERSION: ${{ inputs.stamp }}
+      run: |
+        set -euo pipefail
+        script="$ACTION_DIRECTORY/version.sh"
+        case "$MODE" in
+          release|preview)
+            result="$(bash "$script" "$MODE")"
+            read -r version build <<< "$result"
+            if [[ "$STAMP_VERSION" == true ]]; then
+              bash "$script" apply "$version"
+            fi
+            printf 'version=%s\nbuild=%s\n' "$version" "$build" >> "$GITHUB_OUTPUT"
+            ;;
+          apply)
+            bash "$script" apply "$INPUT_VERSION"
+            printf 'version=%s\n' "$INPUT_VERSION" >> "$GITHUB_OUTPUT"
+            ;;
+          *)
+            echo 'mode must be release, preview, or apply' >&2
+            exit 2
+            ;;
+        esac
