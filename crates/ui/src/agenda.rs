@@ -62,45 +62,89 @@ pub fn AgendaLessonRow(
     }
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AgendaOption {
+    pub value: usize,
+    pub label: String,
+}
+
+pub fn agenda_duration_options(
+    current: usize,
+    format: impl Fn(usize) -> String,
+) -> Vec<AgendaOption> {
+    let mut minutes = vec![5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 360, 480, 720];
+    if let Err(index) = minutes.binary_search(&current) {
+        minutes.insert(index, current);
+    }
+    minutes
+        .into_iter()
+        .map(|value| AgendaOption {
+            value,
+            label: format(value),
+        })
+        .collect()
+}
+
+/// Compact single-choice disclosure that inherits the host app's theme.
 #[component]
 pub fn AgendaSelect(
     label: String,
-    #[props(default)] aria_label: Option<String>,
     value: usize,
+    options: Vec<AgendaOption>,
     on_select: EventHandler<usize>,
-    children: Element,
+    #[props(default)] compact: bool,
 ) -> Element {
-    rsx! {
-        label { {label}
-            select {
-                aria_label,
-                value: "{value}",
-                onchange: move |event| {
-                    if let Ok(value) = event.value().parse() {
-                        on_select.call(value);
-                    }
-                },
-                {children}
-            }
+    let mut open = use_hook(|| Signal::new(false));
+    let mut trigger = use_hook(|| Signal::new(None::<std::rc::Rc<MountedData>>));
+    let close = move || {
+        let mut open = open;
+        open.set(false);
+        if let Some(button) = trigger.peek().clone() {
+            spawn(async move {
+                let _ = button.set_focus(true).await;
+            });
         }
-    }
-}
-
-/// Keep the Today screen focused on the current date. The planner can expose
-/// the same day selector directly.
-#[component]
-pub fn AgendaDays(
-    label: String,
-    #[props(default)] always_visible: bool,
-    children: Element,
-) -> Element {
-    if always_visible {
-        return children;
-    }
+    };
+    let current = options
+        .iter()
+        .find(|option| option.value == value)
+        .map(|option| option.label.clone());
     rsx! {
-        details { class: "study-agenda-days",
-            summary { bdi { {label} } }
-            {children}
+        div { class: "study-agenda-picker",
+            onkeydown: move |event: KeyboardEvent| {
+                if event.key() == Key::Escape && open() {
+                    event.prevent_default();
+                    event.stop_propagation();
+                    close();
+                }
+            },
+            button { class: "study-agenda-trigger", r#type: "button", aria_expanded: "{open()}",
+                onmounted: move |event: MountedEvent| trigger.set(Some(event.data())),
+                onclick: move |_| { open.toggle(); },
+                span { class: "study-agenda-trigger-copy",
+                    span { class: "study-agenda-caption", {label.as_str()} }
+                    if let Some(current) = current { strong { bdi { {current} } } }
+                }
+                span { class: "study-agenda-chevron", aria_hidden: "true" }
+            }
+            if open() {
+                div { class: if compact { "study-agenda-options compact" } else { "study-agenda-options" },
+                    role: "group", aria_label: label,
+                    for option in options {
+                        button { key: "{option.value}", class: "study-agenda-option", r#type: "button",
+                            aria_pressed: "{option.value == value}",
+                            onclick: move |_| {
+                                close();
+                                on_select.call(option.value);
+                            },
+                            bdi { "{option.label}" }
+                            if option.value == value {
+                                span { aria_hidden: "true", "✓" }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }

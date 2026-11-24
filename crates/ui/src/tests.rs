@@ -224,3 +224,40 @@ fn study_progress_exposes_bounded_values_in_both_shapes() {
         assert!(html.contains(value), "missing {value}: {html}");
     }
 }
+
+#[test]
+fn agenda_picker_shows_the_current_value_without_rendering_future_options() {
+    fn app() -> Element {
+        rsx! {
+            AgendaSelect {
+                label: "يوم الخطة",
+                value: 0,
+                options: vec![
+                    AgendaOption { value: 0, label: "النهارده".into() },
+                    AgendaOption { value: 1, label: "بكره".into() },
+                ],
+                on_select: move |_| {},
+            }
+        }
+    }
+    let mut dom = VirtualDom::new(app);
+    dom.rebuild_in_place();
+    let html = dioxus::ssr::render(&dom);
+    assert!(html.contains("aria-expanded=\"false\""), "{html}");
+    assert!(html.contains("<bdi>النهارده</bdi>"), "{html}");
+    assert!(!html.contains("بكره"), "{html}");
+}
+
+#[test]
+fn agenda_duration_options_keep_a_saved_custom_value() {
+    let options = agenda_duration_options(50, |minutes| format!("{minutes} د"));
+    let index = options
+        .iter()
+        .position(|option| option.value == 50)
+        .unwrap();
+    assert_eq!(options[index].label, "50 د");
+    assert_eq!(
+        (options[index - 1].value, options[index + 1].value),
+        (45, 60)
+    );
+}
