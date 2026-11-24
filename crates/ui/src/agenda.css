@@ -140,7 +140,7 @@ ul.study-agenda-preview {
   background: color-mix(in srgb, currentColor 6%, transparent);
   padding: .35rem .55rem;
 }
-.study-lesson-card h4 { font-size: .85em; margin: 0; }
+.study-lesson-card h4 { font-size: .78em; margin: 0; }
 .study-lesson-card .study-lesson-open {
   display: flex;
   flex: 1;
@@ -159,9 +159,25 @@ ul.study-agenda-preview {
   cursor: pointer;
 }
 .study-lesson-entry { display: flex; align-items: center; gap: .35rem; }
-.study-lesson-copy { display: grid; min-inline-size: 0; font-size: .88em; overflow-wrap: anywhere; }
+.study-lesson-copy { display: grid; gap: .15rem; min-inline-size: 0; font-size: .88em; overflow-wrap: anywhere; }
+.study-lesson-title { font-size: 1.1em; font-weight: 750; line-height: 1.4; text-align: match-parent; }
+.study-lesson-open:hover .study-lesson-title { text-decoration: underline; text-underline-offset: .18em; }
 .study-lesson-copy small { opacity: .85; }
-.study-lesson-duration { flex: none; white-space: nowrap; }
+.study-lesson-badge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 1.85rem;
+  block-size: 1.85rem;
+  box-sizing: border-box;
+  border: 1px solid color-mix(in srgb, currentColor 26%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  font-size: .75rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
 .study-lesson-card details { border-block-start: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
 .study-lesson-card summary { min-block-size: 2rem; padding-block: .3rem; font-size: .8em; cursor: pointer; }
 .study-lesson-card summary bdi { margin-inline-start: .3em; font-weight: 700; }
