@@ -4,7 +4,9 @@ use sha1::Sha1;
 use sha2::{Digest, Sha256};
 
 mod collection;
+mod package;
 pub use collection::{CollectionNote, encode_collection};
+pub use package::write_apkg;
 
 /// make_apkg.py's `mid()`: the first 8 hex digits of the name's SHA-1.
 pub fn stable_id(name: &str) -> i64 {
