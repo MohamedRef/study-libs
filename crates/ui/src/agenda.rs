@@ -1,5 +1,5 @@
 mod cards;
-pub use cards::{CompactLessonCards, LessonCardItem};
+pub use cards::{CalendarLessonGroups, CompactLessonCards, LessonCardItem};
 
 use dioxus::prelude::*;
 
