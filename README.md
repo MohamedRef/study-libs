@@ -37,3 +37,18 @@ applications' checks. An app releases the new revision through its own pipeline.
 See [adoption.md](adoption.md) for product status and rollback.
 
 The [roadmap](roadmap.md) lists candidate packages and the evidence required before adoption.
+
+## Theme contract
+
+Shared stylesheets take colour from role tokens, never from a product's own
+palette names, because the same name means different things across the apps
+(Kabar's `--accent` is a pale container; Batna's and Steps' is the brand).
+Each app sets the roles once on its root, next to its palette:
+
+| Role | Meaning | Fallback |
+| --- | --- | --- |
+| `--ui-brand` | Ink and outlines for the selected or current thing (calendar days, picked options, focus) | `--accent` |
+| `--ui-ok` | Done and right | `--good` |
+
+Kabar maps `--ui-brand` to its `--primary`; Batna and Steps keep the fallback.
+A new shared rule uses a role with that fallback and never a literal colour.

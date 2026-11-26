@@ -1,6 +1,8 @@
 .study-calendar {
-  --calendar-ink: var(--accent, var(--primary, #9acde0));
-  --calendar-done: var(--success, var(--good, #80c8a1));
+  /* Role tokens (README § Theme contract): an app maps its own palette to
+     --ui-brand / --ui-ok, so a light "accent" container is never used as ink. */
+  --calendar-ink: var(--ui-brand, var(--accent, currentColor));
+  --calendar-done: var(--ui-ok, var(--good, currentColor));
   --calendar-line: var(--line, color-mix(in srgb, currentColor 18%, transparent));
   container-type: inline-size;
   margin-block: 1rem;
