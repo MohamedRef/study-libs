@@ -10,7 +10,7 @@ pub use agenda::{
 };
 
 mod calendar;
-pub use calendar::{CalendarDay, CalendarMonth, StudyCalendar, calendar_months};
+pub use calendar::{CalendarDay, CalendarLesson, CalendarMonth, StudyCalendar, calendar_months};
 
 pub mod settings_search;
 

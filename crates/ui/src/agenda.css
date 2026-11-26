@@ -172,7 +172,7 @@ ul.study-agenda-preview {
 .study-lesson-entry { display: flex; align-items: center; gap: .35rem; }
 .study-lesson-copy { display: grid; gap: .15rem; min-inline-size: 0; font-size: .88em; overflow-wrap: anywhere; }
 .study-lesson-title { font-size: 1.1em; font-weight: 750; line-height: 1.4; text-align: match-parent; }
-.study-lesson-open:hover .study-lesson-title { text-decoration: underline; text-underline-offset: .18em; }
+.study-lesson-open:hover, .study-lesson-open:focus-visible { background: color-mix(in srgb, currentColor 8%, transparent); border-radius: .4rem; }
 .study-lesson-copy small { opacity: .85; }
 .study-lesson-badge {
   display: grid;
