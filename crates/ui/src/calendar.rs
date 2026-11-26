@@ -7,6 +7,8 @@ pub struct CalendarDay {
     pub date: i32,
     pub number: String,
     pub label: String,
+    /// Localized total scheduled time, including practice, on days with work.
+    pub workload: Option<String>,
     pub planned: u8,
     pub completed: u8,
     pub deadline: bool,
@@ -81,49 +83,81 @@ pub fn StudyCalendar(
         crate::Card { class: "study-calendar",
             style { {CALENDAR_CSS} }
             h2 { {title} }
-            div { class: "study-calendar-nav",
-                button { r#type: "button", disabled: prev_day.is_none(),
-                    aria_label: previous.clone(), title: previous, class: "study-calendar-prev",
-                    onclick: move |_| { if let Some(date) = prev_day { selected.set(date); } },
-                    span { aria_hidden: "true", "‹" }
-                }
-                strong { aria_live: "polite", {month.label.clone()} }
-                button { r#type: "button", disabled: next_day.is_none(),
-                    aria_label: next.clone(), title: next, class: "study-calendar-next",
-                    onclick: move |_| { if let Some(date) = next_day { selected.set(date); } },
-                    span { aria_hidden: "true", "›" }
-                }
-                button { r#type: "button", class: "study-calendar-today",
-                    onclick: move |_| selected.set(today), {today_label}
-                }
-            }
-            div { class: "study-calendar-grid",
-                for (i, weekday) in weekdays.iter().enumerate() {
-                    span { key: "weekday-{i}", class: "study-calendar-weekday", {weekday.clone()} }
-                }
-                for i in 0..month.leading {
-                    span { key: "blank-{i}", aria_hidden: "true" }
-                }
-                for day in &month.days {
-                    {
-                        let date = day.date;
-                        rsx! { button { key: "{date}", r#type: "button",
-                            class: "study-calendar-day", aria_label: day.label.clone(), title: day.label.clone(),
-                            aria_pressed: picked == date, aria_current: if today == date { "date" } else { "false" },
-                            "data-planned": day.planned.min(4), "data-completed": day.completed.min(4),
-                            "data-deadline": day.deadline,
-                            onclick: move |_| selected.set(date),
-                            bdi { {day.number.clone()} }
-                        } }
+            div { class: "study-calendar-body",
+                div { class: "study-calendar-month",
+                    div { class: "study-calendar-nav",
+                        button { r#type: "button", disabled: prev_day.is_none(),
+                            aria_label: previous.clone(), title: previous, class: "study-calendar-prev",
+                            onclick: move |_| { if let Some(date) = prev_day { selected.set(date); } },
+                            span { aria_hidden: "true", "‹" }
+                        }
+                        strong { aria_live: "polite", {month.label.clone()} }
+                        button { r#type: "button", disabled: next_day.is_none(),
+                            aria_label: next.clone(), title: next, class: "study-calendar-next",
+                            onclick: move |_| { if let Some(date) = next_day { selected.set(date); } },
+                            span { aria_hidden: "true", "›" }
+                        }
+                        button { r#type: "button", class: "study-calendar-today",
+                            onclick: move |_| selected.set(today), {today_label}
+                        }
+                    }
+                    div { class: "study-calendar-grid",
+                        for (i, weekday) in weekdays.iter().enumerate() {
+                            span { key: "weekday-{i}", class: "study-calendar-weekday", {weekday.clone()} }
+                        }
+                        for i in 0..month.leading {
+                            span { key: "blank-{i}", aria_hidden: "true" }
+                        }
+                        for day in &month.days {
+                            {
+                                let date = day.date;
+                                rsx! { button { key: "{date}", r#type: "button",
+                                    class: "study-calendar-day",
+                                    aria_label: match &day.workload { Some(time) => format!("{} · {time}", day.label), None => day.label.clone() }, title: day.label.clone(),
+                                    aria_pressed: picked == date, aria_current: if today == date { "date" } else { "false" },
+                                    "data-planned": day.planned.min(4), "data-completed": day.completed.min(4),
+                                    "data-deadline": day.deadline,
+                                    onclick: move |_| selected.set(date),
+                                    bdi { {day.number.clone()} }
+                                    if let Some(time) = &day.workload { small { bdi { "{time}" } } }
+                                } }
+                            }
+                        }
+                    }
+                    div { class: "study-calendar-legend",
+                        span { i { class: "study-calendar-planned", aria_hidden: "true" } {planned_label} }
+                        span { i { class: "study-calendar-completed", aria_hidden: "true" } {completed_label} }
+                        span { i { class: "study-calendar-deadline", aria_hidden: "true" } {deadline_label} }
                     }
                 }
+                div { class: "study-calendar-detail", {children} }
             }
-            div { class: "study-calendar-legend",
-                span { i { class: "study-calendar-planned", aria_hidden: "true" } {planned_label} }
-                span { i { class: "study-calendar-completed", aria_hidden: "true" } {completed_label} }
-                span { i { class: "study-calendar-deadline", aria_hidden: "true" } {deadline_label} }
+        }
+    }
+}
+
+/// A whole-row lesson action for the selected day's agenda.
+#[component]
+pub fn CalendarLesson(
+    title: String,
+    group: String,
+    duration: String,
+    completed_label: Option<String>,
+    on_open: EventHandler<()>,
+) -> Element {
+    rsx! {
+        li {
+            button { r#type: "button", class: "study-calendar-lesson",
+                onclick: move |_| on_open.call(()),
+                span { class: "study-calendar-copy",
+                    bdi { class: "study-calendar-title", "{title}" }
+                    small { bdi { "{group}" }
+                        if let Some(label) = completed_label { " · ✓ {label}" }
+                    }
+                }
+                bdi { class: "study-calendar-duration", "{duration}" }
+                span { class: "study-calendar-chevron", aria_hidden: "true" }
             }
-            div { class: "study-calendar-detail", {children} }
         }
     }
 }

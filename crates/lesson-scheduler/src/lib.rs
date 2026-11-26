@@ -36,6 +36,18 @@ pub struct Agenda {
     pub unassigned_minutes: u32,
 }
 
+impl Agenda {
+    /// Total planned time, including lesson portions completed earlier today.
+    pub fn scheduled_minutes(&self) -> u32 {
+        self.practice_minutes
+            + self
+                .portions
+                .iter()
+                .map(|portion| portion.minutes)
+                .sum::<u32>()
+    }
+}
+
 /// Allocate named work through the deadline. The current day's lineup
 /// stays intact when a lesson is finished. Future days redistribute only
 /// outstanding work and never allocate lessons on protected practice days.
@@ -263,6 +275,7 @@ mod tests {
         assert_eq!(today.minutes_left, 3);
         assert_eq!(today.next_lesson, Some(1));
         assert_eq!(today.practice_minutes, 5);
+        assert_eq!(today.scheduled_minutes(), 12);
         assert!(agenda(&work, &[], 0, |_| false).is_none());
     }
 
