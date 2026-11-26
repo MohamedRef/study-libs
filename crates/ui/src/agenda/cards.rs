@@ -110,7 +110,7 @@ pub fn CompactLessonCards(
                             details {
                                 summary {
                                     onclick: move |event: MouseEvent| event.stop_propagation(),
-                                    span { "{more_label}" } bdi { "+{extra}" }
+                                    span { "{more_label}" } " " bdi { "+{extra}" }
                                 }
                                 for (index, item) in group.iter().enumerate().filter(|(index, _)| *index != next) {
                                     LessonCardAction { key: "{index}-{item.id}", item: item.clone(), show_reference: duplicate(item),

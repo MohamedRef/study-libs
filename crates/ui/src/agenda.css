@@ -83,11 +83,11 @@
 }
 .study-agenda-option[aria-pressed="true"],
 .study-agenda-trigger[aria-expanded="true"] {
-  border-color: var(--accent, currentColor);
-  background: color-mix(in srgb, var(--accent, currentColor) 16%, var(--surface, Canvas));
+  border-color: var(--ui-brand, var(--accent, currentColor));
+  background: color-mix(in srgb, var(--ui-brand, var(--accent, currentColor)) 16%, var(--surface, Canvas));
 }
 .study-agenda-picker button:focus-visible {
-  outline: 2px solid var(--accent, currentColor);
+  outline: 2px solid var(--ui-brand, var(--accent, currentColor));
   outline-offset: -3px;
 }
 .study-agenda-list {
@@ -125,8 +125,10 @@ ul.study-agenda-preview {
 .td-lesson-plan .study-agenda-preview button { color: inherit; }
 
 .study-lesson-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr));
+  /* Wrapping flex rather than a grid: every row's cards share its whole
+     width, so an odd card out never leaves half the row empty. */
+  display: flex;
+  flex-wrap: wrap;
   align-items: start;
   gap: .5rem;
   padding: 0;
@@ -134,6 +136,7 @@ ul.study-agenda-preview {
   list-style: none;
 }
 .study-lesson-card {
+  flex: 1 1 13.5rem;
   min-inline-size: 0;
   border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
   border-radius: var(--radius, .75rem);
@@ -175,21 +178,24 @@ ul.study-agenda-preview {
 .study-lesson-open:hover, .study-lesson-open:focus-visible { background: color-mix(in srgb, currentColor 8%, transparent); border-radius: .4rem; }
 .study-lesson-copy small { opacity: .85; }
 .study-lesson-badge {
+  /* A pill that reads "8 د" on one line, not a circle with the unit wrapped
+     under the number. */
   display: grid;
   place-items: center;
   flex: none;
-  inline-size: 2.1rem;
-  block-size: 2.1rem;
+  min-inline-size: 2.1rem;
+  block-size: 1.9rem;
+  padding-inline: .45rem;
   box-sizing: border-box;
   border: 1px solid color-mix(in srgb, currentColor 26%, transparent);
-  border-radius: 50%;
+  border-radius: 999px;
   background: color-mix(in srgb, currentColor 10%, transparent);
   font-size: .75rem;
   font-weight: 750;
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
-.study-lesson-badge-value { display: grid; justify-items: center; gap: .1rem; }
+.study-lesson-badge-value { display: flex; align-items: baseline; gap: .2rem; white-space: nowrap; }
 .study-lesson-badge-unit { font-size: .6rem; font-weight: 600; }
 .study-lesson-card details { border-block-start: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
 .study-lesson-card summary { min-block-size: 2rem; padding-block: .3rem; font-size: .8em; cursor: pointer; }
@@ -210,6 +216,7 @@ ul.study-agenda-preview {
 
 @media (max-width: 600px) {
   .study-lesson-cards {
+    display: grid;
     grid-template-columns: minmax(0, 1fr);
     max-block-size: min(36svh, 18rem);
     overflow-y: auto;
@@ -249,7 +256,7 @@ ul.study-agenda-preview {
   .study-lesson-card:has(> details) > .study-lesson-entry { padding-inline-end: 2.9rem; }
   .study-lesson-card details:not([open]) { border-block-start: 0; }
   .study-lesson-title { font-size: 1em; line-height: 1.25; }
-  .study-lesson-badge { inline-size: 1.8rem; block-size: 1.8rem; }
+  .study-lesson-badge { min-inline-size: 1.8rem; block-size: 1.7rem; }
   .study-lesson-card summary {
     position: absolute;
     z-index: 1;
