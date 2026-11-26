@@ -151,8 +151,11 @@ pub fn CalendarLesson(
                 onclick: move |_| on_open.call(()),
                 span { class: "study-calendar-copy",
                     bdi { class: "study-calendar-title", "{title}" }
-                    small { bdi { "{group}" }
-                        if let Some(label) = completed_label { " · ✓ {label}" }
+                    if !group.is_empty() || completed_label.is_some() {
+                        small {
+                            if !group.is_empty() { bdi { "{group}" } }
+                            if let Some(label) = completed_label { " ✓ {label}" }
+                        }
                     }
                 }
                 bdi { class: "study-calendar-duration", "{duration}" }

@@ -283,3 +283,9 @@ ul.study-agenda-preview {
   }
   .study-lesson-card details[open] summary::after { rotate: 225deg; }
 }
+
+.study-lesson-card h4 .study-agenda-subject {
+  display: block; inline-size: 100%; min-block-size: 2.75rem; text-align: start;
+  font: inherit; color: inherit; background: transparent; border: 0; padding: 0; cursor: pointer;
+}
+.study-agenda-subject:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }

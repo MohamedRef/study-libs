@@ -155,3 +155,23 @@
   .study-calendar-body { grid-template-columns: minmax(19rem, 4fr) minmax(0, 5fr); gap: 1.5rem; }
   .study-calendar-nav { margin-block-start: 0; }
 }
+
+.study-calendar-subjects { display: grid; gap: .65rem; margin-block: .65rem; }
+.study-calendar-subject { min-inline-size: 0; }
+.study-calendar-subject h4 { margin: 0; font: inherit; }
+.study-calendar .study-calendar-subject-open {
+  display: flex; align-items: center; gap: .4rem;
+  inline-size: 100%; min-block-size: 2.75rem; padding: .2rem .25rem;
+  font-size: .9em; font-weight: 750; text-align: start; border: 0; color: var(--calendar-ink);
+}
+.study-calendar-subject-open::before {
+  content: ""; inline-size: .42rem; block-size: .42rem; flex: none; border-radius: 50%; background: currentColor;
+}
+.study-calendar-subject-open .study-calendar-chevron {
+  margin-inline-start: auto; opacity: .75;
+}
+.study-calendar-subject .study-calendar-lessons { margin: 0; padding-inline: 0; }
+.study-calendar-subject .study-calendar-lesson { padding-block: .25rem; }
+.study-calendar-subject .study-calendar-duration { white-space: nowrap; }
+.study-calendar-subject .study-calendar-lesson > .study-calendar-chevron { display: none; }
+.study-calendar-finished .study-calendar-lesson { display: inline-flex; inline-size: auto; }

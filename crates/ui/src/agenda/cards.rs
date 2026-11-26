@@ -33,6 +33,49 @@ fn by_group(mut items: Vec<LessonCardItem>) -> Vec<Vec<LessonCardItem>> {
     groups
 }
 
+/// The selected day's curriculum lessons, grouped by identity and linked independently.
+#[component]
+pub fn CalendarLessonGroups(
+    items: Vec<LessonCardItem>,
+    done_label: String,
+    on_group: EventHandler<String>,
+    on_open: EventHandler<String>,
+) -> Element {
+    rsx! {
+        div { class: "study-calendar-subjects",
+            for group in by_group(items) {
+                {
+                    let first = &group[0];
+                    let id = first.group.clone();
+                    rsx! { section { key: "{id}", class: "study-calendar-subject",
+                        h4 {
+                            button { r#type: "button", class: "study-calendar-subject-open", onclick: move |_| on_group.call(id.clone()),
+                                bdi { "{first.group_title}" }
+                                span { class: "study-calendar-chevron", aria_hidden: "true" }
+                            }
+                        }
+                        ul { class: "study-calendar-lessons", aria_label: first.group_title.clone(),
+                            for item in &group {
+                                {
+                                    let id = item.id.clone();
+                                    let repeated = group.iter().any(|other| other.id != id && other.title == item.title);
+                                    rsx! { crate::CalendarLesson {
+                                        key: "{id}", title: item.title.clone(),
+                                        group: if repeated { item.reference.clone() } else { String::new() },
+                                        duration: format!("{} {}", item.minutes, item.minute_unit),
+                                        completed_label: item.done.then(|| done_label.clone()),
+                                        on_open: move |_| on_open.call(id.clone()),
+                                    } }
+                                }
+                            }
+                        }
+                    } }
+                }
+            }
+        }
+    }
+}
+
 /// Show the next unfinished lesson in each group and disclose the rest in place.
 #[component]
 pub fn CompactLessonCards(
@@ -40,6 +83,7 @@ pub fn CompactLessonCards(
     more_label: String,
     done_label: String,
     on_open: EventHandler<String>,
+    #[props(default)] on_group: Option<EventHandler<String>>,
     #[props(default)] test_label: Option<String>,
     #[props(default)] on_test: Option<EventHandler<String>>,
 ) -> Element {
@@ -52,7 +96,14 @@ pub fn CompactLessonCards(
                     let extra = group.len() - 1;
                     let duplicate = |item: &LessonCardItem| group.iter().any(|other| other.id != item.id && other.title == item.title);
                     rsx! { li { key: "{first.group}", class: "study-lesson-card",
-                        h4 { bdi { "{first.group_title}" } }
+                        h4 {
+                            if let Some(open) = on_group {
+                                button { r#type: "button", class: "study-agenda-subject",
+                                    onclick: { let id = first.group.clone(); move |event: MouseEvent| { event.stop_propagation(); open.call(id.clone()); } },
+                                    bdi { "{first.group_title}" }
+                                }
+                            } else { bdi { "{first.group_title}" } }
+                        }
                         LessonCardAction { item: group[next].clone(), show_reference: duplicate(&group[next]),
                             done_label: done_label.clone(), on_open, test_label: test_label.clone(), on_test }
                         if extra > 0 {
