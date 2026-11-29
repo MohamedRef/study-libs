@@ -21,6 +21,9 @@ pub use curriculum::{
 mod lesson_context;
 pub use lesson_context::{LESSON_CONTEXT_CSS, LessonContext};
 
+mod return_bar;
+pub use return_bar::{RETURN_BAR_CSS, ReturnBar};
+
 pub mod settings_search;
 
 /// Native root semantics of a shared card, including lists and reading items.

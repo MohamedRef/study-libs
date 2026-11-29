@@ -1,7 +1,7 @@
 [package]
 name = "study-shell"
 version = "0.1.0"
-description = "Reusable sheet interaction rules"
+description = "Reusable shell interaction rules: sheets, Back, return points and plain copy"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true

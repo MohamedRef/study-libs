@@ -9,11 +9,11 @@ API. The apps own their curriculum, settings, interface and release pipeline.
 | `study-review` | [crates/review](crates/review) | FSRS history preparation with product-owned review eligibility and clocks |
 | `study-update-ui` | Download progress math, accessibility and layout | Byte counts, translated labels, formatted numbers and theme accent |
 | `study-update-verify` | [crates/update-verify](crates/update-verify) | Shared signature and format verification with product-owned manifest types |
-| `study-shell` | [crates/shell](crates/shell) | Sheet gesture decisions, Back navigation and plain-text copy for product shell adapters |
+| `study-shell` | [crates/shell](crates/shell) | Sheet gesture decisions, Back navigation, return points after a jump and plain-text copy for product shell adapters |
 | `study-platform` | [crates/platform](crates/platform) | Document picker lifecycle and polling |
 | `study-storage` | [crates/storage](crates/storage) | Read-only SQLite metadata |
 | `study-testkit` | [crates/testkit](crates/testkit) | Versioned wire compatibility checks |
-| `study-ui` | [crates/ui](crates/ui) | Semantic cards, navigation rows and a compact curriculum tree |
+| `study-ui` | [crates/ui](crates/ui) | Semantic cards, navigation rows, a compact curriculum tree and the return-to-where-you-were bar |
 | `study-sync` | [crates/sync](crates/sync) | Sync retry backoff with product-owned limits |
 | `study-assessment` | [crates/assessment](crates/assessment) | Stable seed and option ordering for medical exams and exports |
 | `study-sql` | [crates/sql](crates/sql) | SQLite value types, caller-owned schema steps and the Durable Object adapter |
