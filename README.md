@@ -9,7 +9,7 @@ API. The apps own their curriculum, settings, interface and release pipeline.
 | `study-review` | [crates/review](crates/review) | FSRS history preparation with product-owned review eligibility and clocks |
 | `study-update-ui` | Download progress math, accessibility and layout | Byte counts, translated labels, formatted numbers and theme accent |
 | `study-update-verify` | [crates/update-verify](crates/update-verify) | Shared signature and format verification with product-owned manifest types |
-| `study-shell` | [crates/shell](crates/shell) | Sheet gesture decisions for product shell adapters |
+| `study-shell` | [crates/shell](crates/shell) | Sheet gesture decisions, Back navigation and plain-text copy for product shell adapters |
 | `study-platform` | [crates/platform](crates/platform) | Document picker lifecycle and polling |
 | `study-storage` | [crates/storage](crates/storage) | Read-only SQLite metadata |
 | `study-testkit` | [crates/testkit](crates/testkit) | Versioned wire compatibility checks |
