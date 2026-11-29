@@ -120,6 +120,51 @@
   color: var(--muted, inherit);
 }
 .study-curriculum-label { min-inline-size: 0; overflow-wrap: anywhere; }
+/* A lecture's place in its course, so the count is visible at a glance. */
+.study-curriculum-number {
+  display: inline-block;
+  min-inline-size: 1.7em;
+  margin-inline-end: .45rem;
+  color: var(--muted, inherit);
+  font-size: .82em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.study-curriculum [aria-expanded="true"] > .study-curriculum-label > .study-curriculum-number { color: inherit; }
+/* Progress under an open course or lecture: words, percentage, then a thin bar. */
+.study-curriculum-progress {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: .3rem .75rem;
+  padding: 0 .55rem .55rem;
+  color: var(--muted, inherit);
+  font-size: .85em;
+}
+.study-curriculum-progress-pct {
+  color: var(--accent, inherit);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.study-curriculum-progress-track {
+  grid-column: 1 / -1;
+  display: block;
+  block-size: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--muted, currentColor) 20%, transparent);
+}
+.study-curriculum-progress-fill {
+  display: block;
+  block-size: 100%;
+  border-radius: inherit;
+  background: var(--accent, currentColor);
+}
+.study-curriculum-progress[data-complete] .study-curriculum-progress-pct { color: var(--good, inherit); }
+.study-curriculum-progress[data-complete] .study-curriculum-progress-fill { background: var(--good, currentColor); }
+/* Inside a lecture the bar sits on the lesson line's side, aligned with the lessons. */
+.study-curriculum ul .study-curriculum-progress { padding-inline-start: .85rem; }
 .study-curriculum-reference {
   color: var(--muted, inherit);
   font-size: .8em;

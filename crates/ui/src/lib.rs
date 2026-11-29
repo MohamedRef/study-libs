@@ -13,7 +13,10 @@ mod calendar;
 pub use calendar::{CalendarDay, CalendarLesson, CalendarMonth, StudyCalendar, calendar_months};
 
 mod curriculum;
-pub use curriculum::{CURRICULUM_CSS, CurriculumBranch, CurriculumLesson, CurriculumTree};
+pub use curriculum::{
+    CURRICULUM_CSS, CurriculumBranch, CurriculumLesson, CurriculumProgress, CurriculumTree,
+    curriculum_percent,
+};
 
 mod lesson_context;
 pub use lesson_context::{LESSON_CONTEXT_CSS, LessonContext};
