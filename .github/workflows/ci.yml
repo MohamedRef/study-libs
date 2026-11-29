@@ -41,6 +41,8 @@ jobs:
         run: node crates/shell/tests/sheet-stops.cjs
       - name: Check Back navigation through the WebView and settings overlays
         run: node --test crates/shell/tests/system-back.cjs
+      - name: Check that copying selected text gives plain text
+        run: node --test crates/shell/tests/plain-copy.cjs
       - name: Check release and preview versioning against Git fixtures
         run: bash .github/actions/release-version/test.sh
       - name: Check web updates in an open study session
