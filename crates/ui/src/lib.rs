@@ -150,9 +150,17 @@ mod tests;
 
 /// Responsive lesson split. The consuming app supplies a `lesson-room`
 /// inline-size container and marks the two independent sections with
-/// `data-study-split="columns"` on their parent. Full-width actions can
-/// use `data-study-split-part="full"`.
+/// `data-study-split="columns"` on their parent (see [`lesson_split`]).
+/// Full-width actions can use `data-study-split-part="full"`; the column of
+/// extras beside the step (reminders, notes) uses
+/// `data-study-split-part="aside"`.
 pub const LESSON_LAYOUT_CSS: &str = include_str!("lesson-layout.css");
+
+/// The `data-study-split` value for a lesson step: `"columns"` when it has
+/// extras to set beside it on a wide screen, `"stack"` otherwise.
+pub fn lesson_split(has_aside: bool) -> &'static str {
+    if has_aside { "columns" } else { "stack" }
+}
 
 /// Focus the active medical lesson step and bring its explanation into the
 /// readable area between the sticky lesson controls.
