@@ -1,0 +1,51 @@
+/* Focus mode (FocusToggle). The app sets data-study-focus="on" on its root
+   while the learner has focus on, and marks its sidebar, rail, top bar and
+   other chrome with data-study-chrome. The chrome steps aside only while a
+   screen showing the toggle is open (a lesson, a study card, a question
+   set); everywhere else navigation stays. Each app collapses its own grid
+   around the hidden chrome. Colour comes from role tokens only. */
+[data-study-focus="on"]:has(.study-focus-toggle) [data-study-chrome] {
+  display: none !important;
+}
+
+.study-focus-toggle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding-block: 0;
+  padding-inline: .6rem;
+  border: 1px solid var(--line, currentColor);
+  border-radius: 999px;
+  background: var(--surface, transparent);
+  color: var(--muted, var(--text));
+  font: inherit;
+  font-size: .88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.study-focus-icon { flex: none; }
+.study-focus-toggle:hover {
+  color: var(--ui-brand, var(--accent));
+  border-color: var(--ui-brand, var(--accent));
+}
+.study-focus-toggle[aria-pressed="true"] {
+  color: var(--ui-brand, var(--accent));
+  background: color-mix(in srgb, var(--ui-brand, var(--accent)) 12%, transparent);
+  border-color: color-mix(in srgb, var(--ui-brand, var(--accent)) 30%, transparent);
+}
+.study-focus-toggle:focus-visible {
+  outline: 2px solid var(--ui-brand, var(--accent));
+  outline-offset: 2px;
+}
+
+/* Phones and narrow windows: the icon alone, so the task's bar keeps room.
+   The label stays the button's accessible name. */
+.study-focus-label { display: none; }
+@media (min-width: 840px) {
+  .study-focus-toggle { padding-inline: .7rem .85rem; }
+  .study-focus-label { display: inline; }
+}

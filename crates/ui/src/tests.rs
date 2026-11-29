@@ -345,3 +345,67 @@ fn the_return_bar_names_its_spot_and_both_actions() {
         "logical properties only"
     );
 }
+
+#[test]
+fn the_focus_toggle_names_its_action_and_state() {
+    fn off_app() -> Element {
+        rsx! { FocusToggle { on: false, enter: "Focus", leave: "Leave focus", shortcut: "F", ontoggle: |_| {} } }
+    }
+    fn on_app() -> Element {
+        rsx! { FocusToggle { on: true, enter: "Focus", leave: "Leave focus", ontoggle: |_| {} } }
+    }
+    let render = |app: fn() -> Element| {
+        let mut dom = VirtualDom::new(app);
+        dom.rebuild_in_place();
+        dioxus::ssr::render(&dom)
+    };
+    let off = render(off_app);
+    for value in [
+        r#"class="study-focus-toggle""#,
+        r#"aria-pressed="false""#,
+        r#"aria-label="Focus""#,
+        r#"aria-keyshortcuts="F""#,
+        r#"title="Focus (F)""#,
+        r#"type="button""#,
+    ] {
+        assert!(off.contains(value), "missing {value}: {off}");
+    }
+    let on = render(on_app);
+    assert!(
+        on.contains(r#"aria-pressed="true""#) && on.contains(r#"aria-label="Leave focus""#),
+        "{on}"
+    );
+    assert!(
+        !on.contains("aria-keyshortcuts") && on.contains(r#"title="Leave focus""#),
+        "{on}"
+    );
+    assert_ne!(
+        off.split("<path").nth(1),
+        on.split("<path").nth(1),
+        "the icon shows the state"
+    );
+}
+
+#[test]
+fn focus_hides_marked_chrome_only_beside_the_toggle_on_every_width() {
+    let css = FOCUS_CSS;
+    let rule = r#"[data-study-focus="on"]:has(.study-focus-toggle) [data-study-chrome]"#;
+    let at = css
+        .find(rule)
+        .expect("the chrome rule keys on the root, the toggle and the marker");
+    assert!(
+        !css[..at].contains("@media"),
+        "the chrome hides on phones, tablets and desktops alike"
+    );
+    assert!(css.contains("min-block-size: 44px") && css.contains("min-inline-size: 44px"));
+    assert!(
+        !css.contains('#') || !css.contains("#0"),
+        "colour comes from role tokens"
+    );
+    for side in ["left", "right"] {
+        assert!(
+            !css.contains(&format!("-{side}")),
+            "logical properties only"
+        );
+    }
+}
