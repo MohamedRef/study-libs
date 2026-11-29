@@ -1,0 +1,94 @@
+.study-curriculum, .study-curriculum ul {
+  display: grid;
+  gap: .15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.study-curriculum {
+  inline-size: min(100%, 38rem);
+  margin-inline: auto;
+  --curriculum-line: var(--line, currentColor);
+}
+.study-curriculum li { min-inline-size: 0; }
+.study-curriculum ul {
+  margin-inline-start: .72rem;
+  padding-inline-start: .55rem;
+  border-inline-start: 1px solid var(--curriculum-line);
+}
+.study-curriculum .study-curriculum-heading,
+.study-curriculum .study-curriculum-lesson {
+  position: relative;
+  display: grid;
+  gap: .5rem;
+  align-items: baseline;
+  inline-size: 100%;
+  min-block-size: 2.3rem;
+  margin: 0;
+  padding: .42rem .55rem;
+  border: 0;
+  border-radius: .45rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+.study-curriculum .study-curriculum-heading {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  font-weight: 700;
+}
+.study-curriculum > li > .study-curriculum-heading {
+  background: var(--raised, var(--surface-2, transparent));
+}
+.study-curriculum .study-curriculum-heading[aria-expanded="true"] {
+  background: var(--accent-soft, transparent);
+}
+.study-curriculum-chevron {
+  grid-column: 3;
+  align-self: center;
+  inline-size: .43rem;
+  block-size: .43rem;
+  margin-inline: .1rem;
+  border-block-start: 1.5px solid currentColor;
+  border-inline-end: 1.5px solid currentColor;
+  color: var(--muted, inherit);
+  rotate: 45deg;
+}
+.study-curriculum:dir(rtl) .study-curriculum-chevron { rotate: -45deg; }
+.study-curriculum [aria-expanded="true"] .study-curriculum-chevron { rotate: 135deg; }
+.study-curriculum:dir(rtl) [aria-expanded="true"] .study-curriculum-chevron { rotate: -135deg; }
+.study-curriculum .study-curriculum-heading:hover,
+.study-curriculum .study-curriculum-lesson:hover {
+  background: var(--accent-soft, transparent);
+}
+.study-curriculum .study-curriculum-lesson { grid-template-columns: auto minmax(0, 1fr); }
+.study-curriculum .study-curriculum-lesson::before {
+  position: absolute;
+  inset-block-start: 1.13rem;
+  inset-inline-start: -.55rem;
+  inline-size: .55rem;
+  border-block-start: 1px solid var(--curriculum-line);
+  content: "";
+}
+.study-curriculum-label { min-inline-size: 0; overflow-wrap: anywhere; }
+.study-curriculum-reference {
+  color: var(--muted, inherit);
+  font-size: .8em;
+  font-weight: 500;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.study-curriculum-lesson .study-curriculum-reference {
+  min-inline-size: 3.25rem;
+  padding-inline: .28rem;
+  border-radius: .3rem;
+  background: var(--accent-soft, transparent);
+  text-align: center;
+}
+@media (max-width: 400px) {
+  .study-curriculum ul { margin-inline-start: .45rem; }
+}
+@media (pointer: coarse) {
+  .study-curriculum .study-curriculum-heading,
+  .study-curriculum .study-curriculum-lesson { min-block-size: var(--tap, 44px); }
+}

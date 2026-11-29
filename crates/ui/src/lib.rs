@@ -12,6 +12,9 @@ pub use agenda::{
 mod calendar;
 pub use calendar::{CalendarDay, CalendarLesson, CalendarMonth, StudyCalendar, calendar_months};
 
+mod curriculum;
+pub use curriculum::{CURRICULUM_CSS, CurriculumBranch, CurriculumLesson, CurriculumTree};
+
 pub mod settings_search;
 
 /// Native root semantics of a shared card, including lists and reading items.
