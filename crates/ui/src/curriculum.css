@@ -12,9 +12,10 @@
 }
 .study-curriculum li { min-inline-size: 0; }
 .study-curriculum ul {
-  margin-inline-start: .72rem;
-  padding-inline-start: .55rem;
-  border-inline-start: 1px solid var(--curriculum-line);
+  --curriculum-pad: .9rem;
+  margin-inline-start: .85rem;
+  padding-inline-start: var(--curriculum-pad);
+  border-inline-start: 2px solid color-mix(in srgb, var(--accent, currentColor) 45%, transparent);
 }
 .study-curriculum .study-curriculum-heading,
 .study-curriculum .study-curriculum-lesson {
@@ -37,11 +38,39 @@
   grid-template-columns: minmax(0, 1fr) auto auto;
   font-weight: 700;
 }
-.study-curriculum > li > .study-curriculum-heading {
-  background: var(--raised, var(--surface-2, transparent));
+/* Depth reads from type and one accent rail, not stacked fills: a course is a
+   large row over a hairline, the open lecture carries a short accent bar, and
+   its lessons hang on a line with one node each. */
+.study-curriculum > li {
+  border-block-end: 1px solid var(--line-soft, var(--curriculum-line));
 }
-.study-curriculum .study-curriculum-heading[aria-expanded="true"] {
-  background: var(--accent-soft, transparent);
+.study-curriculum > li > .study-curriculum-heading {
+  padding-block: .7rem;
+  font-size: 1.12em;
+  font-weight: 800;
+}
+.study-curriculum > li > .study-curriculum-heading[aria-expanded="true"] {
+  color: var(--accent, inherit);
+}
+.study-curriculum > li > ul {
+  margin-block-end: .55rem;
+  margin-inline-start: 0;
+  padding-inline-start: 0;
+  border-inline-start: 0;
+}
+.study-curriculum ul .study-curriculum-heading { font-weight: 600; }
+.study-curriculum ul .study-curriculum-heading[aria-expanded="true"] {
+  color: var(--accent-ink, var(--accent, inherit));
+  font-weight: 700;
+}
+.study-curriculum ul .study-curriculum-heading[aria-expanded="true"]::before {
+  position: absolute;
+  inset-block: .4rem;
+  inset-inline-start: 0;
+  inline-size: 3px;
+  border-radius: 3px;
+  background: var(--accent, currentColor);
+  content: "";
 }
 .study-curriculum-chevron {
   grid-column: 3;
@@ -57,18 +86,38 @@
 .study-curriculum:dir(rtl) .study-curriculum-chevron { rotate: -45deg; }
 .study-curriculum [aria-expanded="true"] .study-curriculum-chevron { rotate: 135deg; }
 .study-curriculum:dir(rtl) [aria-expanded="true"] .study-curriculum-chevron { rotate: -135deg; }
-.study-curriculum .study-curriculum-heading:hover,
-.study-curriculum .study-curriculum-lesson:hover {
-  background: var(--accent-soft, transparent);
+.study-curriculum .study-curriculum-heading:hover .study-curriculum-label,
+.study-curriculum .study-curriculum-lesson:hover .study-curriculum-label {
+  color: var(--accent, inherit);
+}
+.study-curriculum :is(.study-curriculum-heading, .study-curriculum-lesson):focus-visible {
+  outline: 2px solid var(--accent, currentColor);
+  outline-offset: 1px;
 }
 .study-curriculum .study-curriculum-lesson { grid-template-columns: auto minmax(0, 1fr); }
+/* One node per lesson, centred on the line. The product marks the lesson's
+   <li> with data-state="done" | "current" | "next" | "new". */
 .study-curriculum .study-curriculum-lesson::before {
   position: absolute;
-  inset-block-start: 1.13rem;
-  inset-inline-start: -.55rem;
+  inset-block-start: 1rem;
+  inset-inline-start: calc(-1 * var(--curriculum-pad) - 1px - .275rem);
   inline-size: .55rem;
-  border-block-start: 1px solid var(--curriculum-line);
+  block-size: .55rem;
+  border-radius: 50%;
+  background: var(--bg, Canvas);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--muted, currentColor) 60%, transparent);
   content: "";
+}
+.study-curriculum [data-state="done"] > .study-curriculum-lesson::before {
+  background: var(--good, currentColor);
+  box-shadow: 0 0 0 2px var(--good, currentColor);
+}
+.study-curriculum :is([data-state="current"], [data-state="next"]) > .study-curriculum-lesson::before {
+  background: var(--accent, currentColor);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent, currentColor) 25%, transparent);
+}
+.study-curriculum [data-state="done"] > .study-curriculum-lesson .study-curriculum-label {
+  color: var(--muted, inherit);
 }
 .study-curriculum-label { min-inline-size: 0; overflow-wrap: anywhere; }
 .study-curriculum-reference {
@@ -79,14 +128,11 @@
   font-variant-numeric: tabular-nums;
 }
 .study-curriculum-lesson .study-curriculum-reference {
-  min-inline-size: 3.25rem;
-  padding-inline: .28rem;
-  border-radius: .3rem;
-  background: var(--accent-soft, transparent);
-  text-align: center;
+  min-inline-size: 3.4rem;
+  text-align: start;
 }
 @media (max-width: 400px) {
-  .study-curriculum ul { margin-inline-start: .45rem; }
+  .study-curriculum ul ul { --curriculum-pad: .7rem; margin-inline-start: .5rem; }
 }
 @media (pointer: coarse) {
   .study-curriculum .study-curriculum-heading,
