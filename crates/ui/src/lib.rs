@@ -21,6 +21,9 @@ pub use curriculum::{
 mod lesson_context;
 pub use lesson_context::{LESSON_CONTEXT_CSS, LessonContext};
 
+mod focus_toggle;
+pub use focus_toggle::{FOCUS_CSS, FocusToggle};
+
 mod return_bar;
 pub use return_bar::{RETURN_BAR_CSS, ReturnBar};
 

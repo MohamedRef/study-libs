@@ -13,7 +13,7 @@ API. The apps own their curriculum, settings, interface and release pipeline.
 | `study-platform` | [crates/platform](crates/platform) | Document picker lifecycle and polling |
 | `study-storage` | [crates/storage](crates/storage) | Read-only SQLite metadata |
 | `study-testkit` | [crates/testkit](crates/testkit) | Versioned wire compatibility checks |
-| `study-ui` | [crates/ui](crates/ui) | Semantic cards, navigation rows, a compact curriculum tree and the return-to-where-you-were bar |
+| `study-ui` | [crates/ui](crates/ui) | Semantic cards, navigation rows, a compact curriculum tree the return-to-where-you-were bar and the focus-mode button |
 | `study-sync` | [crates/sync](crates/sync) | Sync retry backoff with product-owned limits |
 | `study-assessment` | [crates/assessment](crates/assessment) | Stable seed and option ordering for medical exams and exports |
 | `study-sql` | [crates/sql](crates/sql) | SQLite value types, caller-owned schema steps and the Durable Object adapter |
