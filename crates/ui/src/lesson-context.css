@@ -1,0 +1,39 @@
+.study-lesson-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, max-content);
+  align-items: start;
+  gap: .3rem .65rem;
+}
+.study-lesson-heading > :not(.study-lesson-context) { grid-column: 1; }
+.study-lesson-heading .study-lesson-context {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: grid;
+  gap: .15rem;
+  min-inline-size: 0;
+  max-inline-size: 8.75rem;
+  min-block-size: 44px;
+  padding: .28rem .45rem;
+  border: 1px solid var(--line);
+  border-radius: .55rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: .74rem;
+  line-height: 1.35;
+  text-align: start;
+}
+.study-lesson-context:hover { border-color: var(--accent); }
+.study-lesson-context:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.study-lesson-position { color: var(--accent); font-weight: 700; }
+.study-lesson-count { display: flex; align-items: baseline; justify-content: space-between; gap: .45rem; }
+.study-lesson-count bdi { font-variant-numeric: tabular-nums; }
+.study-lesson-detail { color: var(--muted); }
+.study-lesson-context progress {
+  inline-size: 100%;
+  block-size: .23rem;
+  border: 0;
+  border-radius: .2rem;
+  background: var(--line);
+  accent-color: var(--accent);
+}
