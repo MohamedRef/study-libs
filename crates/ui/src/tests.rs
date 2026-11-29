@@ -314,3 +314,34 @@ fn curriculum_percent_rounds_down_and_handles_empty_branches() {
     assert_eq!(curriculum_percent(199, 200), 99);
     assert_eq!(curriculum_percent(5, 4), 100);
 }
+
+#[test]
+fn the_return_bar_names_its_spot_and_both_actions() {
+    fn app() -> Element {
+        rsx! {
+            ReturnBar {
+                label: "ارجع للي كنت فيه",
+                place: "Liver Cirrhosis · خطوة 5",
+                dismiss: "اقفل",
+                on_return: |_| {},
+                on_dismiss: |_| {},
+            }
+        }
+    }
+    let mut dom = VirtualDom::new(app);
+    dom.rebuild_in_place();
+    let html = dioxus::ssr::render(&dom);
+    assert!(html.contains(r#"class="study-return""#), "{html}");
+    assert!(html.contains(r#"role="navigation""#), "{html}");
+    assert!(
+        html.contains("<bdi>Liver Cirrhosis · خطوة 5</bdi>"),
+        "{html}"
+    );
+    assert!(html.contains(r#"aria-label="اقفل""#), "{html}");
+    assert_eq!(html.matches(r#"type="button""#).count(), 2, "{html}");
+    assert!(RETURN_BAR_CSS.contains("position: sticky"));
+    assert!(
+        !RETURN_BAR_CSS.contains("left") && !RETURN_BAR_CSS.contains("right"),
+        "logical properties only"
+    );
+}
