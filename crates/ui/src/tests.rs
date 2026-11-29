@@ -261,3 +261,56 @@ fn agenda_duration_options_keep_a_saved_custom_value() {
         (45, 60)
     );
 }
+
+#[test]
+fn curriculum_rows_show_their_number_and_progress_only_when_open() {
+    fn app() -> Element {
+        rsx! {
+            CurriculumTree {
+                CurriculumBranch {
+                    label: rsx! { "Liver" },
+                    number: 3,
+                    expanded: true,
+                    progress: rsx! { CurriculumProgress { done: 2, total: 3, label: rsx! { "2 of 3" } } },
+                    onclick: |_| {},
+                    "lessons"
+                }
+                CurriculumBranch {
+                    label: rsx! { "Blood" },
+                    expanded: false,
+                    progress: rsx! { CurriculumProgress { done: 1, total: 1, label: rsx! { "done" } } },
+                    onclick: |_| {},
+                    "closed child"
+                }
+            }
+        }
+    }
+    let mut dom = VirtualDom::new(app);
+    dom.rebuild_in_place();
+    let html = dioxus::ssr::render(&dom);
+    assert!(
+        html.contains(r#"<span class="study-curriculum-number">3</span>"#),
+        "{html}"
+    );
+    assert!(
+        html.contains("66%") && html.contains("inline-size: 66%"),
+        "{html}"
+    );
+    assert!(
+        html.contains(r#"aria-valuenow="2""#) && html.contains(r#"aria-valuemax="3""#),
+        "{html}"
+    );
+    assert!(
+        !html.contains("closed child") && !html.contains("100%"),
+        "{html}"
+    );
+    assert_eq!(html.matches("study-curriculum-number").count(), 1, "{html}");
+}
+
+#[test]
+fn curriculum_percent_rounds_down_and_handles_empty_branches() {
+    assert_eq!(curriculum_percent(0, 0), 0);
+    assert_eq!(curriculum_percent(1, 3), 33);
+    assert_eq!(curriculum_percent(199, 200), 99);
+    assert_eq!(curriculum_percent(5, 4), 100);
+}
