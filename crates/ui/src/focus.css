@@ -14,8 +14,9 @@
   align-items: center;
   justify-content: center;
   gap: .35rem;
-  min-inline-size: 44px;
-  min-block-size: 44px;
+  /* The app's own touch target (Batna and Steps --target, Kabar --tap). */
+  min-inline-size: var(--target, var(--tap, 44px));
+  min-block-size: var(--target, var(--tap, 44px));
   padding-block: 0;
   padding-inline: .6rem;
   border: 1px solid var(--line, currentColor);

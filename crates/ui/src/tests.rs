@@ -397,7 +397,11 @@ fn focus_hides_marked_chrome_only_beside_the_toggle_on_every_width() {
         !css[..at].contains("@media"),
         "the chrome hides on phones, tablets and desktops alike"
     );
-    assert!(css.contains("min-block-size: 44px") && css.contains("min-inline-size: 44px"));
+    assert!(
+        css.contains("min-block-size: var(--target, var(--tap, 44px))")
+            && css.contains("min-inline-size: var(--target, var(--tap, 44px))"),
+        "the button takes the app's own touch target"
+    );
     assert!(
         !css.contains('#') || !css.contains("#0"),
         "colour comes from role tokens"
