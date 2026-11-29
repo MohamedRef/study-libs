@@ -1,5 +1,7 @@
 /* The product marks its available lesson pane as the lesson-room container.
-   Keep source and keyboard order, and expand only a step with two sections. */
+   Keep source and keyboard order, and expand only a step with two sections:
+   the step itself first, then what goes with it (reminders, a lecturer's
+   notes, worked examples) in a side column instead of under a long column. */
 @container lesson-room (min-width: 44rem) {
   [data-study-split="columns"]:not([hidden], [data-read-width="narrow"] *) {
     display: grid;
@@ -15,4 +17,22 @@
   [data-study-split="columns"] > [data-study-split-part="full"] {
     grid-column: 1 / -1;
   }
+
+  /* The side column keeps its notes stacked and drops the top margin a note
+     needs only when it sits under the step. */
+  [data-study-split="columns"]:not([data-read-width="narrow"] *) > [data-study-split-part="aside"] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--study-split-aside-gap, 0.75rem);
+  }
+
+  [data-study-split="columns"]:not([data-read-width="narrow"] *) > [data-study-split-part="aside"] > * {
+    margin-block-start: 0;
+  }
+}
+
+/* Under the step (narrow windows, the narrow reading width) the side
+   column is plain flow. */
+[data-study-split-part="aside"]:empty {
+  display: none;
 }

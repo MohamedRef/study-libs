@@ -413,3 +413,10 @@ fn focus_hides_marked_chrome_only_beside_the_toggle_on_every_width() {
         );
     }
 }
+
+#[test]
+fn a_step_with_extras_splits_and_a_plain_step_stacks() {
+    assert_eq!(crate::lesson_split(true), "columns");
+    assert_eq!(crate::lesson_split(false), "stack");
+    assert!(crate::LESSON_LAYOUT_CSS.contains(r#"[data-study-split-part="aside"]"#));
+}
