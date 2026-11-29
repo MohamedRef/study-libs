@@ -156,13 +156,21 @@
   background: color-mix(in srgb, var(--muted, currentColor) 20%, transparent);
 }
 .study-curriculum-progress-fill {
+  --fill-from: color-mix(in srgb, var(--accent, currentColor) 45%, transparent);
+  --fill-to: var(--accent, currentColor);
   display: block;
   block-size: 100%;
   border-radius: inherit;
-  background: var(--accent, currentColor);
+  background: linear-gradient(to right, var(--fill-from), var(--fill-to));
+}
+.study-curriculum:dir(rtl) .study-curriculum-progress-fill {
+  background: linear-gradient(to left, var(--fill-from), var(--fill-to));
 }
 .study-curriculum-progress[data-complete] .study-curriculum-progress-pct { color: var(--good, inherit); }
-.study-curriculum-progress[data-complete] .study-curriculum-progress-fill { background: var(--good, currentColor); }
+.study-curriculum-progress[data-complete] .study-curriculum-progress-fill {
+  --fill-from: color-mix(in srgb, var(--good, currentColor) 55%, transparent);
+  --fill-to: var(--good, currentColor);
+}
 /* Inside a lecture the bar sits on the lesson line's side, aligned with the lessons. */
 .study-curriculum ul .study-curriculum-progress { padding-inline-start: .85rem; }
 .study-curriculum-reference {
