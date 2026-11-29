@@ -120,18 +120,28 @@
   color: var(--muted, inherit);
 }
 .study-curriculum-label { min-inline-size: 0; overflow-wrap: anywhere; }
-/* A lecture's place in its course, so the count is visible at a glance. */
+/* A lecture's place in its course: a small round badge, filled with the
+   accent while that lecture is open. */
 .study-curriculum-number {
   display: inline-block;
-  min-inline-size: 1.7em;
-  margin-inline-end: .45rem;
+  min-inline-size: 1.55rem;
+  block-size: 1.55rem;
+  margin-inline-end: .6rem;
+  padding-inline: .2rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--muted, currentColor) 16%, transparent);
   color: var(--muted, inherit);
-  font-size: .82em;
-  font-weight: 600;
+  font-size: .75rem;
+  font-weight: 700;
+  line-height: 1.55rem;
   font-variant-numeric: tabular-nums;
   text-align: center;
+  vertical-align: .1em;
 }
-.study-curriculum [aria-expanded="true"] > .study-curriculum-label > .study-curriculum-number { color: inherit; }
+.study-curriculum [aria-expanded="true"] > .study-curriculum-label > .study-curriculum-number {
+  background: var(--accent, currentColor);
+  color: var(--bg, Canvas);
+}
 /* Progress under an open course or lecture: words, percentage, then a thin bar. */
 .study-curriculum-progress {
   display: grid;
