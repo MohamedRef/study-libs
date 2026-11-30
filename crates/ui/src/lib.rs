@@ -9,6 +9,9 @@ pub use agenda::{
     CompactLessonCards, LessonAgendaCard, LessonCardItem, StudyProgress, agenda_duration_options,
 };
 
+mod study_start;
+pub use study_start::{StudyStartAction, StudyStartActions};
+
 mod calendar;
 pub use calendar::{CalendarDay, CalendarLesson, CalendarMonth, StudyCalendar, calendar_months};
 

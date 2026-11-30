@@ -1,0 +1,82 @@
+.study-starts {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: clamp(.375rem, 1.6vw, .625rem);
+  margin-block: .25rem .5rem;
+}
+
+.study-starts > button.study-start {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  gap: .25rem;
+  min-inline-size: 0;
+  min-block-size: var(--tap-lg, 3rem);
+  padding: clamp(.45rem, 2vw, .8rem);
+  border: 1px solid color-mix(in srgb, currentColor 23%, transparent);
+  border-radius: min(var(--radius, 1rem), 1rem);
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.study-starts > button[data-study-start="lesson"] {
+  color: var(--text);
+  background: var(--surface);
+  border-color: var(--surface);
+}
+
+.study-starts > button.study-start:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+
+.study-starts > button.study-start:active,
+.study-starts > button.study-start:hover {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+.study-start-icon,
+.study-start-arrow {
+  display: grid;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+}
+
+.study-start-icon {
+  border-radius: .45rem;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.study-start-icon svg,
+.study-start-arrow svg {
+  inline-size: .95rem;
+  block-size: .95rem;
+}
+
+.study-start-arrow:dir(rtl) { transform: scaleX(-1); }
+
+.study-start-copy {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: .125rem;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.study-start-copy strong { font-size: .95em; line-height: 1.35; }
+
+.study-start-detail {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  font-size: .82em;
+  line-height: 1.4;
+}
