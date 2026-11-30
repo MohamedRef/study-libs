@@ -1,0 +1,33 @@
+name: apt install with mirror fallback
+description: >
+  Installs Ubuntu packages on a GitHub-hosted runner, walking a list of
+  Ubuntu mirrors when the image's own mirror (or security.ubuntu.com) can't
+  be reached, so a mirror outage doesn't hang or fail the job. With no
+  packages it only switches to a working mirror and refreshes the lists.
+inputs:
+  packages:
+    description: Space-separated apt packages
+    required: false
+    default: ""
+  chromium-deps:
+    description: >
+      Path to a Playwright CLI; when set, runs `<cli> install-deps chromium`
+      through the working mirror instead of installing `packages`.
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        PACKAGES: ${{ inputs.packages }}
+        BROWSER: ${{ inputs.chromium-deps }}
+      run: |
+        set -euo pipefail
+        args=()
+        if [[ -n "$BROWSER" ]]; then
+          args=(--chromium-deps "$BROWSER")
+        fi
+        # shellcheck disable=SC2206 # packages are space-separated on purpose
+        args+=($PACKAGES)
+        "$GITHUB_ACTION_PATH/apt-install.sh" "${args[@]}"

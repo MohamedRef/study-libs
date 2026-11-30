@@ -31,6 +31,10 @@ installer for all three app pipelines. Each calling workflow owns runner
 selection, the Dioxus version, build targets and publish steps. Pin the action
 to a reviewed commit alongside the Cargo dependencies.
 
+The [apt install action](.github/actions/apt-install/action.yml) installs
+Ubuntu packages (or Playwright's Chromium dependencies) through the first
+Ubuntu mirror that answers, so a runner mirror outage doesn't fail a job.
+
 Consumers pin a full commit in Cargo.toml and commit Cargo.lock. Verify library
 changes with Cargo checks here, then update the pin and run the affected
 applications' checks. An app releases the new revision through its own pipeline.
