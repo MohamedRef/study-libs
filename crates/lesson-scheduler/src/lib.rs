@@ -2,6 +2,9 @@
 //! left after review, and zero minutes on rest and exam days.
 use std::collections::{BTreeMap, VecDeque};
 
+mod resume;
+pub use resume::{Continue, LastPlace, continue_lesson};
+
 #[derive(Clone, Debug)]
 pub struct LessonWork {
     pub group: String,

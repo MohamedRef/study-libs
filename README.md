@@ -5,7 +5,7 @@ API. The apps own their curriculum, settings, interface and release pipeline.
 
 | Package | Owns | App inputs |
 | --- | --- | --- |
-| `study-lesson-scheduler` | Fair allocation, subject rotation and split lessons | Ordered lessons and the minutes available on each day |
+| `study-lesson-scheduler` | Fair allocation, subject rotation, split lessons, the synced last place (`LastPlace`) and what Today's lesson button opens (`continue_lesson`) | Ordered lessons, the minutes available on each day and the learner's last place |
 | `study-review` | [crates/review](crates/review) | FSRS history preparation with product-owned review eligibility and clocks |
 | `study-update-ui` | Download progress math, accessibility and layout | Byte counts, translated labels, formatted numbers and theme accent |
 | `study-update-verify` | [crates/update-verify](crates/update-verify) | Shared signature and format verification with product-owned manifest types |
@@ -14,7 +14,7 @@ API. The apps own their curriculum, settings, interface and release pipeline.
 | `study-storage` | [crates/storage](crates/storage) | Read-only SQLite metadata |
 | `study-testkit` | [crates/testkit](crates/testkit) | Versioned wire compatibility checks |
 | `study-ui` | [crates/ui](crates/ui) | Semantic cards, navigation rows, a compact curriculum tree the return-to-where-you-were bar and the focus-mode button |
-| `study-sync` | [crates/sync](crates/sync) | Sync retry backoff with product-owned limits |
+| `study-sync` | [crates/sync](crates/sync) | Sync retry backoff with product-owned limits, and the front/back script (`FOREGROUND_JS`) that pulls on return and pushes before leaving |
 | `study-assessment` | [crates/assessment](crates/assessment) | Stable seed and option ordering for medical exams and exports |
 | `study-sql` | [crates/sql](crates/sql) | SQLite value types, caller-owned schema steps and the Durable Object adapter |
 | `study-anki` | [crates/anki](crates/anki) | Genanki-compatible note identity and SQLite collection encoding |
