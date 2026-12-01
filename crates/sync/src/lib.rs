@@ -1,6 +1,12 @@
 //! Exponential backoff shared by the sync clients. The caller owns the
 //! retry limit, random source and connection lifecycle.
 
+/// A `document::eval` script that sends `true` each time the app comes to
+/// the front and `false` as it leaves (hidden, page left). Pull on `true`;
+/// push the outbox right away on `false`, so the place the learner was at
+/// reaches the other devices before the network goes.
+pub const FOREGROUND_JS: &str = include_str!("foreground.js");
+
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Backoff<const MAX_MS: u64> {
     attempt: u32,
@@ -41,6 +47,20 @@ mod tests {
         assert_eq!(backoff.next_delay_ms(2.0), LIMIT_MS);
         backoff.reset();
         assert_eq!(backoff.next_delay_ms(1.0), 1_000);
+    }
+
+    #[test]
+    fn the_foreground_script_reports_leaving_as_well_as_coming_back() {
+        for event in [
+            "visibilitychange",
+            "focus",
+            "pageshow",
+            "online",
+            "pagehide",
+        ] {
+            assert!(FOREGROUND_JS.contains(&format!("\"{event}\"")), "{event}");
+        }
+        assert!(FOREGROUND_JS.contains("dioxus.send(false)"));
     }
 
     #[test]
