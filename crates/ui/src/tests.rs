@@ -379,6 +379,10 @@ fn the_focus_toggle_names_its_action_and_state() {
         !on.contains("aria-keyshortcuts") && on.contains(r#"title="Leave focus""#),
         "{on}"
     );
+    assert!(
+        !off.contains("study-focus-label") && !off.contains(">Focus<"),
+        "the button shows only its icon: {off}"
+    );
     assert_ne!(
         off.split("<path").nth(1),
         on.split("<path").nth(1),
