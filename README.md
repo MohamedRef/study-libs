@@ -56,3 +56,7 @@ Each app sets the roles once on its root, next to its palette:
 
 Kabar maps `--ui-brand` to its `--primary`; Batna and Steps keep the fallback.
 A new shared rule uses a role with that fallback and never a literal colour.
+
+## License
+
+The code in this repository is under the [MIT License](LICENSE). The vendored Dioxus code in `vendor/` keeps its own MIT/Apache-2.0 licence.
