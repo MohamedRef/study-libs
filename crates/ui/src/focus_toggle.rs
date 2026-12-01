@@ -10,8 +10,9 @@ pub const FOCUS_CSS: &str = include_str!("focus.css");
 ///
 /// The app owns the choice (a per-device preference) and passes it as `on`;
 /// `ontoggle` receives the new value. `enter` and `leave` are the translated
-/// labels: the visible text from medium widths and the accessible name
-/// everywhere. The contract the stylesheet keys on (`FOCUS_CSS`):
+/// labels: the button shows only its icon on every width, so the label is
+/// its accessible name and hover tooltip. The contract the stylesheet keys
+/// on (`FOCUS_CSS`):
 ///
 /// * the app's root carries `data-study-focus="on"` while the choice is on;
 /// * every piece of chrome to hide carries `data-study-chrome`;
@@ -58,7 +59,6 @@ pub fn FocusToggle(
                     path { d: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" }
                 }
             }
-            span { class: "study-focus-label", "{label}" }
         }
     }
 }
