@@ -13,7 +13,7 @@ API. The apps own their curriculum, settings, interface and release pipeline.
 | `study-platform` | [crates/platform](crates/platform) | Document picker lifecycle and polling |
 | `study-storage` | [crates/storage](crates/storage) | Read-only SQLite metadata |
 | `study-testkit` | [crates/testkit](crates/testkit) | Versioned wire compatibility checks |
-| `study-ui` | [crates/ui](crates/ui) | Semantic cards, navigation rows, a compact curriculum tree the return-to-where-you-were bar and the focus-mode button |
+| `study-ui` | [crates/ui](crates/ui) | Semantic cards, navigation rows, a compact curriculum tree the return-to-where-you-were bar, the focus-mode button and an answered question's explanation (why each option is right or wrong, the educational objective) |
 | `study-sync` | [crates/sync](crates/sync) | Sync retry backoff with product-owned limits, and the front/back script (`FOREGROUND_JS`) that pulls on return and pushes before leaving |
 | `study-assessment` | [crates/assessment](crates/assessment) | Stable seed and option ordering for medical exams and exports |
 | `study-sql` | [crates/sql](crates/sql) | SQLite value types, caller-owned schema steps and the Durable Object adapter |
@@ -53,6 +53,7 @@ Each app sets the roles once on its root, next to its palette:
 | --- | --- | --- |
 | `--ui-brand` | Ink and outlines for the selected or current thing (calendar days, picked options, focus) | `--accent` |
 | `--ui-ok` | Done and right | `--good` |
+| `--ui-bad` | A wrong answer the learner picked | `--bad` |
 
 Kabar maps `--ui-brand` to its `--primary`; Batna and Steps keep the fallback.
 A new shared rule uses a role with that fallback and never a literal colour.

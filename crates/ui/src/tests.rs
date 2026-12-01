@@ -424,3 +424,102 @@ fn a_step_with_extras_splits_and_a_plain_step_stacks() {
     assert_eq!(crate::lesson_split(false), "stack");
     assert!(crate::LESSON_LAYOUT_CSS.contains(r#"[data-study-split-part="aside"]"#));
 }
+
+#[test]
+fn why_marks_follow_the_answer_and_the_pick() {
+    assert_eq!(WhyMark::of(true, true), WhyMark::Right);
+    assert_eq!(WhyMark::of(true, false), WhyMark::Right);
+    assert_eq!(WhyMark::of(false, true), WhyMark::Picked);
+    assert_eq!(WhyMark::of(false, false), WhyMark::Other);
+    assert_eq!(WhyMark::Right.state(), "right");
+    assert_eq!(WhyMark::Picked.state(), "wrong");
+    assert_eq!(WhyMark::Other.state(), "");
+}
+
+#[test]
+fn the_why_list_marks_the_right_answer_and_the_wrong_pick_in_words() {
+    let line = |key: &str, mark, text: &str| WhyLine {
+        key: key.into(),
+        mark,
+        text: text.into(),
+    };
+    let lines = vec![
+        line(
+            "A",
+            WhyMark::Other,
+            "Aortic stenosis gives a crescendo-decrescendo murmur.",
+        ),
+        line(
+            "B",
+            WhyMark::Picked,
+            "Tricuspid regurgitation is heard at the left sternal border.",
+        ),
+        line(
+            "C",
+            WhyMark::Right,
+            "Mitral regurgitation is apical and holosystolic.",
+        ),
+        line("D", WhyMark::Other, " "),
+    ];
+    let html = dioxus::ssr::render_element(rsx! {
+        WhyList { lines, right: "صح", wrong: "إجابتك", class: "q-why-list" }
+    });
+    assert!(
+        html.starts_with(r#"<ol class="study-why q-why-list" lang="en" dir="ltr""#),
+        "{html}"
+    );
+    assert!(
+        html.contains(r#"data-state="right""#) && html.contains(r#"data-state="wrong""#),
+        "{html}"
+    );
+    assert!(html.contains("✓ صح") && html.contains("✗ إجابتك"), "{html}");
+    assert_eq!(
+        html.matches("<li").count(),
+        3,
+        "a line with no reason is left out: {html}"
+    );
+    let right = html.find("Mitral").unwrap();
+    assert!(
+        html[..right]
+            .rfind("✓")
+            .is_some_and(|m| m > html.find("Tricuspid").unwrap())
+    );
+    let empty = dioxus::ssr::render_element(rsx! {
+        WhyList { lines: vec![line("A", WhyMark::Right, "")], right: "صح", wrong: "إجابتك" }
+    });
+    assert!(empty.is_empty(), "{empty}");
+}
+
+#[test]
+fn the_objective_isolates_its_english_text_and_hides_when_empty() {
+    let html = dioxus::ssr::render_element(rsx! {
+        Objective { heading: "الهدف التعليمي", text: "Apical holosystolic murmur means mitral regurgitation.", class: "q-objective" }
+    });
+    assert!(
+        html.starts_with(r#"<aside class="note study-objective q-objective""#),
+        "{html}"
+    );
+    assert!(html.contains("<bdi>الهدف التعليمي</bdi>"), "{html}");
+    assert!(
+        html.contains(r#"<p class="study-objective-text" lang="en" dir="ltr"><bdi>Apical"#),
+        "{html}"
+    );
+    let empty = dioxus::ssr::render_element(rsx! { Objective { heading: "x", text: "  " } });
+    assert!(empty.is_empty(), "{empty}");
+}
+
+#[test]
+fn the_explanation_styles_use_roles_and_logical_properties() {
+    let css = crate::EXPLANATION_CSS;
+    assert!(css.contains("var(--ui-ok, var(--good))") && css.contains("var(--ui-bad, var(--bad))"));
+    assert!(
+        !css.contains("#0") && !css.contains("rgb("),
+        "colour comes from role tokens"
+    );
+    for side in ["left", "right"] {
+        assert!(
+            !css.contains(&format!("-{side}")),
+            "logical properties only"
+        );
+    }
+}

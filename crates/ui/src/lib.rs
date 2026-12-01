@@ -30,6 +30,9 @@ pub use focus_toggle::{FOCUS_CSS, FocusToggle};
 mod return_bar;
 pub use return_bar::{RETURN_BAR_CSS, ReturnBar};
 
+mod explanation;
+pub use explanation::{EXPLANATION_CSS, Objective, WhyLine, WhyList, WhyMark};
+
 pub mod settings_search;
 
 /// Native root semantics of a shared card, including lists and reading items.
