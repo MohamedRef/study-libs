@@ -523,3 +523,41 @@ fn the_explanation_styles_use_roles_and_logical_properties() {
         );
     }
 }
+
+#[test]
+fn bold_runs_split_marked_words_and_keep_an_unclosed_mark() {
+    assert_eq!(
+        bold_runs("He is **hypervolaemic** (p129)."),
+        vec![
+            ("He is ".to_string(), false),
+            ("hypervolaemic".to_string(), true),
+            (" (p129).".to_string(), false),
+        ]
+    );
+    assert_eq!(bold_runs("**all**"), vec![("all".to_string(), true)]);
+    assert_eq!(bold_runs("a ** b"), vec![("a ** b".to_string(), false)]);
+    assert!(bold_runs("").is_empty());
+}
+
+#[test]
+fn the_explanation_renders_paragraphs_and_a_scrolling_table() {
+    let blocks = vec![
+        ExplainBlock::Para("Classify by **volume** first (p129).".into()),
+        ExplainBlock::Table {
+            columns: vec!["Volume".into(), "Urine Na < 20".into()],
+            rows: vec![vec!["Hypervolaemic".into(), "**Cirrhosis**".into()]],
+        },
+    ];
+    let html =
+        dioxus::ssr::render_element(rsx! { Explanation { blocks, class: "q-explain-text" } });
+    assert!(
+        html.starts_with(r#"<div class="study-explain q-explain-text" lang="en" dir="ltr""#),
+        "{html}"
+    );
+    assert!(html.contains("<strong>volume</strong>"), "{html}");
+    assert!(html.contains(r#"<th scope="col">"#), "{html}");
+    assert!(html.contains("<strong>Cirrhosis</strong>"), "{html}");
+    assert!(html.contains("Urine Na &#60; 20"), "{html}");
+    let empty = dioxus::ssr::render_element(rsx! { Explanation { blocks: vec![] } });
+    assert!(empty.is_empty(), "{empty}");
+}
