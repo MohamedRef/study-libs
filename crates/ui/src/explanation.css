@@ -1,0 +1,51 @@
+/* An answered question's explanation (WhyList, Objective): one reason per
+   option with the right answer and a wrong pick marked in words, then the
+   educational objective. The app places them and may hide the list where it
+   shows each reason under its option instead. Colour comes from role tokens
+   only. */
+.study-why {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2, .5rem);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-latin, inherit);
+  font-size: var(--fs-sm, .875rem);
+  line-height: 1.5;
+}
+.study-why li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2, .5rem);
+  color: var(--muted, inherit);
+}
+.study-why-key {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border-radius: 50%;
+  background: var(--surface-2, var(--surface, transparent));
+  font-size: .75rem;
+  font-weight: 700;
+}
+.study-why-mark { flex: none; font-family: var(--font, inherit); font-weight: 700; }
+.study-why-text { min-inline-size: 0; overflow-wrap: anywhere; }
+.study-why li[data-state="right"] { color: var(--text, inherit); }
+.study-why li[data-state="right"] .study-why-text { font-weight: 600; }
+.study-why li[data-state="right"] .study-why-mark { color: var(--ui-ok, var(--good)); }
+.study-why li[data-state="wrong"] .study-why-mark { color: var(--ui-bad, var(--bad)); }
+.study-why li[data-state="right"] .study-why-key {
+  background: var(--ui-ok, var(--good));
+  color: var(--glass-solid, var(--surface, Canvas));
+}
+.study-why li[data-state="wrong"] .study-why-key {
+  background: var(--ui-bad, var(--bad));
+  color: var(--glass-solid, var(--surface, Canvas));
+}
+
+.study-objective { margin-block: var(--sp-3, .75rem) 0; }
+.study-objective-head { margin: 0 0 var(--sp-1, .25rem); font-size: var(--fs-sm, .875rem); }
+.study-objective-text { margin: 0; overflow-wrap: anywhere; }
