@@ -1,5 +1,10 @@
 //! Host-neutral document dialog states. The app owns permissions, providers,
-//! copies and the Android, desktop or browser adapter.
+//! copies and the Android, desktop or browser adapter. Also slow work off
+//! the UI thread ([`off_thread`], [`detach`]).
+
+mod background;
+
+pub use background::{OffThread, detach, off_thread};
 
 use std::future::Future;
 use std::time::Duration;
