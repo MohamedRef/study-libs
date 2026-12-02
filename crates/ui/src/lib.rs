@@ -31,7 +31,9 @@ mod return_bar;
 pub use return_bar::{RETURN_BAR_CSS, ReturnBar};
 
 mod explanation;
-pub use explanation::{EXPLANATION_CSS, Objective, WhyLine, WhyList, WhyMark};
+pub use explanation::{
+    EXPLANATION_CSS, ExplainBlock, Explanation, Objective, WhyLine, WhyList, WhyMark, bold_runs,
+};
 
 pub mod settings_search;
 

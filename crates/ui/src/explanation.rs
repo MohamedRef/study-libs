@@ -119,3 +119,103 @@ pub fn Objective(
         }
     }
 }
+
+/// One block of a question's teaching explanation: a paragraph or a small
+/// table. Text is English; `**bold**` marks the deciding words.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ExplainBlock {
+    Para(String),
+    Table {
+        columns: Vec<String>,
+        rows: Vec<Vec<String>>,
+    },
+}
+
+/// Splits `**bold**` runs out of a line: `(text, bold)` pieces in order. An
+/// unclosed `**` is kept as plain text.
+pub fn bold_runs(text: &str) -> Vec<(String, bool)> {
+    let mut out = Vec::new();
+    let mut rest = text;
+    while let Some(start) = rest.find("**") {
+        let after = &rest[start + 2..];
+        let Some(end) = after.find("**") else { break };
+        if start > 0 {
+            out.push((rest[..start].to_string(), false));
+        }
+        if end > 0 {
+            out.push((after[..end].to_string(), true));
+        }
+        rest = &after[end + 2..];
+    }
+    if !rest.is_empty() {
+        out.push((rest.to_string(), false));
+    }
+    out
+}
+
+#[component]
+fn Rich(text: String) -> Element {
+    rsx! {
+        for (i, (run, bold)) in bold_runs(&text).into_iter().enumerate() {
+            if bold {
+                strong { key: "{i}", "{run}" }
+            } else {
+                span { key: "{i}", "{run}" }
+            }
+        }
+    }
+}
+
+/// UWorld-style teaching explanation of an answered question, shown before
+/// the per-option why lines: the mechanism, why the stem's clue points to the
+/// answer, and the book page, with a small table where one helps. English,
+/// left to right; a wide table scrolls inside its own box. Nothing renders
+/// when there are no blocks.
+#[component]
+pub fn Explanation(
+    blocks: Vec<ExplainBlock>,
+    #[props(default)] class: String,
+    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
+) -> Element {
+    if blocks.is_empty() {
+        return rsx! {};
+    }
+    let class = if class.is_empty() {
+        "study-explain".to_string()
+    } else {
+        format!("study-explain {class}")
+    };
+    rsx! {
+        div { class, lang: "en", dir: "ltr", ..attributes,
+            for (i, block) in blocks.into_iter().enumerate() {
+                match block {
+                    ExplainBlock::Para(text) => rsx! {
+                        p { key: "{i}", class: "study-explain-p", Rich { text } }
+                    },
+                    ExplainBlock::Table { columns, rows } => rsx! {
+                        div { key: "{i}", class: "study-explain-table", tabindex: "0",
+                            table {
+                                thead {
+                                    tr {
+                                        for (c, col) in columns.into_iter().enumerate() {
+                                            th { key: "{c}", scope: "col", Rich { text: col } }
+                                        }
+                                    }
+                                }
+                                tbody {
+                                    for (r, row) in rows.into_iter().enumerate() {
+                                        tr { key: "{r}",
+                                            for (c, cell) in row.into_iter().enumerate() {
+                                                td { key: "{c}", Rich { text: cell } }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                }
+            }
+        }
+    }
+}

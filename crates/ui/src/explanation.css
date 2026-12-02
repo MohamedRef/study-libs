@@ -49,3 +49,37 @@
 .study-objective { margin-block: var(--sp-3, .75rem) 0; }
 .study-objective-head { margin: 0 0 var(--sp-1, .25rem); font-size: var(--fs-sm, .875rem); }
 .study-objective-text { margin: 0; overflow-wrap: anywhere; }
+
+/* The teaching explanation (Explanation): paragraphs and a small table,
+   English and left to right, before the why lines. */
+.study-explain {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2, .5rem);
+  margin-block: 0 var(--sp-3, .75rem);
+  font-family: var(--font-latin, inherit);
+  line-height: 1.6;
+}
+.study-explain-p { margin: 0; overflow-wrap: anywhere; }
+.study-explain-p strong { font-weight: 700; color: var(--text, inherit); }
+.study-explain-table {
+  max-inline-size: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--line, var(--border, currentColor));
+  border-radius: var(--r-2, .5rem);
+}
+.study-explain-table table {
+  border-collapse: collapse;
+  inline-size: 100%;
+  font-size: var(--fs-sm, .875rem);
+}
+.study-explain-table th,
+.study-explain-table td {
+  padding: var(--sp-1, .25rem) var(--sp-2, .5rem);
+  border-block-end: 1px solid var(--line, var(--border, currentColor));
+  text-align: start;
+  vertical-align: top;
+  min-inline-size: 7rem;
+}
+.study-explain-table th { background: var(--surface-2, transparent); font-weight: 700; }
+.study-explain-table tr:last-child td { border-block-end: 0; }
