@@ -10,7 +10,7 @@ API. The apps own their curriculum, settings, interface and release pipeline.
 | `study-update-ui` | Download progress math, accessibility and layout | Byte counts, translated labels, formatted numbers and theme accent |
 | `study-update-verify` | [crates/update-verify](crates/update-verify) | Shared signature and format verification with product-owned manifest types |
 | `study-shell` | [crates/shell](crates/shell) | Sheet gesture decisions, Back navigation, return points after a jump and plain-text copy for product shell adapters |
-| `study-platform` | [crates/platform](crates/platform) | Document picker lifecycle and polling |
+| `study-platform` | [crates/platform](crates/platform) | Document picker lifecycle and polling, and slow work off the UI thread (`off_thread`, `detach`) so buttons keep answering |
 | `study-storage` | [crates/storage](crates/storage) | Read-only SQLite metadata |
 | `study-testkit` | [crates/testkit](crates/testkit) | Versioned wire compatibility checks |
 | `study-ui` | [crates/ui](crates/ui) | Semantic cards, navigation rows, a compact curriculum tree the return-to-where-you-were bar, the focus-mode button and an answered question's explanation (why each option is right or wrong, the educational objective) |
