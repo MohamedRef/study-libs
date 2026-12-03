@@ -35,6 +35,15 @@ The [apt install action](.github/actions/apt-install/action.yml) installs
 Ubuntu packages (or Playwright's Chromium dependencies) through the first
 Ubuntu mirror that answers, so a runner mirror outage doesn't fail a job.
 
+The [failure alert action](.github/actions/failure-alert/action.yml) runs from
+each app's `alerts.yml` (`on: workflow_run`): when a deploy or scheduled check
+fails on main it opens one "<workflow> failed on main" issue, and closes it
+when the next run passes.
+
+The web build (`crates/shell/web`) ships the content pack in 20 MiB parts
+(`split-pack.py`, joined by `web-pack.mjs`) and fails before deploying if any
+file passes 24 MiB (`check-assets.py`): Cloudflare refuses files over 25 MiB.
+
 Consumers pin a full commit in Cargo.toml and commit Cargo.lock. Verify library
 changes with Cargo checks here, then update the pin and run the affected
 applications' checks. An app releases the new revision through its own pipeline.
