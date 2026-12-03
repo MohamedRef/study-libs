@@ -53,3 +53,5 @@ jobs:
         run: bash .github/actions/release-version/test.sh
       - name: Check web updates in an open study session
         run: node --test crates/shell/tests/web-update.mjs
+      - name: Check the web content pack splits and joins back
+        run: node --test crates/shell/tests/web-pack.mjs
