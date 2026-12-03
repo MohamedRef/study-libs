@@ -55,3 +55,5 @@ jobs:
         run: node --test crates/shell/tests/web-update.mjs
       - name: Check the web content pack splits and joins back
         run: node --test crates/shell/tests/web-pack.mjs
+      - name: Check the web asset size guard
+        run: bash crates/shell/tests/check-assets.sh

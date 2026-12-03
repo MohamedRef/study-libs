@@ -1,0 +1,57 @@
+name: Failure alert issue
+description: >
+  For a `workflow_run` event: when a watched workflow fails on main, opens
+  one issue "<workflow> failed on main" (or comments on the open one), and
+  closes it when the next run of that workflow passes. Deploys and
+  scheduled checks gate no pull request, so without this a failure sits
+  unseen (Batna web deploys failed for 8 hours on 2026-12-02). Runs a
+  person started by hand are left alone: whoever started one is looking at
+  it. Needs `issues: write`.
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        GH_REPO: ${{ github.repository }}
+        NAME: ${{ github.event.workflow_run.name }}
+        EVENT: ${{ github.event.workflow_run.event }}
+        ACTOR: ${{ github.event.workflow_run.triggering_actor.login }}
+        CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+        SHA: ${{ github.event.workflow_run.head_sha }}
+        URL: ${{ github.event.workflow_run.html_url }}
+      run: |
+        set -euo pipefail
+        if [ -z "$NAME" ]; then
+          echo "::error::failure-alert only works on a workflow_run event"
+          exit 1
+        fi
+        if [ "$EVENT" = workflow_dispatch ] && [ "$ACTOR" != "github-actions[bot]" ]; then
+          echo "Started by hand by $ACTOR: no alert."
+          exit 0
+        fi
+        case "$CONCLUSION" in
+          success|failure|timed_out|startup_failure) ;;
+          *) echo "Ended $CONCLUSION: no alert."; exit 0 ;;
+        esac
+        title="$NAME failed on main"
+        open="$(gh api "repos/$GH_REPO/issues?state=open&per_page=100" \
+          --jq ".[] | select(.pull_request == null and .title == \"$title\") | .number" | head -1)"
+        if [ "$CONCLUSION" = success ]; then
+          if [ -n "$open" ]; then
+            gh api "repos/$GH_REPO/issues/$open/comments" -f body="Passed again on ${SHA::7}: $URL" >/dev/null
+            gh api -X PATCH "repos/$GH_REPO/issues/$open" -f state=closed -f state_reason=completed >/dev/null
+            echo "Closed #$open"
+          fi
+          exit 0
+        fi
+        body="$NAME ended **$CONCLUSION** on ${SHA::7}: $URL"
+        if [ -n "$open" ]; then
+          gh api "repos/$GH_REPO/issues/$open/comments" -f body="$body" >/dev/null
+          echo "Commented on #$open"
+        else
+          n="$(gh api "repos/$GH_REPO/issues" -f title="$title" -f body="$body
+
+        This workflow gates no pull request (it runs after a merge, on a schedule or after a release), so this issue is where a break shows up. It closes itself when the next run passes." --jq .number)"
+          echo "::warning::Opened #$n: $title"
+        fi
