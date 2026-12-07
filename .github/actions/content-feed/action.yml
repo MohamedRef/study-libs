@@ -23,6 +23,12 @@ inputs:
       line; {live} is the live feed's content pack
     required: false
     default: validate
+  content-paths:
+    description: >
+      Folders the content comes from, space-separated (Kabar's lesson list
+      lives in curriculum/ beside content/)
+    required: false
+    default: content
   build-pack:
     description: Tools command that builds the content pack
     required: false
@@ -63,6 +69,7 @@ runs:
         PREFIX: ${{ inputs.prefix }}
         CHANNELS: ${{ inputs.channels }}
         CHECKS: ${{ inputs.checks }}
+        CONTENT_PATHS: ${{ inputs.content-paths }}
         BUILD_PACK: ${{ inputs.build-pack }}
         PACK: ${{ inputs.pack }}
         MANIFEST_ARGS: ${{ inputs.manifest-args }}

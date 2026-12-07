@@ -47,6 +47,9 @@ tools (tag `v<version>`) from today's `content/`, carries the app files over,
 and lists the lessons that changed in the feed's history, so installed apps
 take it in the background. Content the released tools refuse waits for the
 next release, and nothing is published while the app's release workflow runs.
+The live pack is either a feed asset of platform `content` (Batna, Steps) or
+the manifest's own `content` file (Kabar), and `content-paths` names every
+folder the content comes from (Kabar adds `curriculum`).
 
 The web build (`crates/shell/web`) ships the content pack in 20 MiB parts
 (`split-pack.py`, joined by `web-pack.mjs`) and fails before deploying if any
