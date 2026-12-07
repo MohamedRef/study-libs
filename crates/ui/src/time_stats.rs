@@ -411,6 +411,9 @@ pub struct TimeStats {
     pub goal_min: u32,
     pub entries: Vec<Entry>,
     days: BTreeMap<Day, DayTotal>,
+    /// The app's own streak, when it already has one (Kabar's Pelita), so
+    /// the dashboard never shows two different streaks.
+    own_streak: Option<Streak>,
 }
 
 impl TimeStats {
@@ -499,6 +502,9 @@ impl TimeStats {
 
     /// The goal streak (see the module notes for the rules).
     pub fn streak(&self) -> Streak {
+        if let Some(own) = self.own_streak {
+            return own;
+        }
         let Some(first) = self.first_day() else {
             return Streak::default();
         };
@@ -809,6 +815,13 @@ mod tests {
         let s = stats(&[(1, 2), (2, 1)], 2, 0);
         assert_eq!(s.streak().current, 2);
         assert_eq!(s.goal_pct(1), 100);
+        let own = Streak {
+            current: 9,
+            best: 12,
+            today_met: true,
+            ..Streak::default()
+        };
+        assert_eq!(s.with_streak(own).streak(), own);
     }
 
     #[test]
