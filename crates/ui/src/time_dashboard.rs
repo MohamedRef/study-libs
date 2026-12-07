@@ -479,7 +479,7 @@ fn HourBars(
         }
         div { class: "td-xlabels td-hour-labels", dir: "ltr",
             for h in [0u8, 6, 12, 18] {
-                span { key: "{h}", {t(DashText::Hour(h))} }
+                span { key: "{h}", style: "inset-inline-start: {f64::from(h) / 24.0 * 100.0:.2}%", {t(DashText::Hour(h))} }
             }
         }
     }

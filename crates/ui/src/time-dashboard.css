@@ -188,8 +188,8 @@ span.td-bar { cursor: default; }
 .td-xlabels[data-span="week"] { gap: clamp(4px, 2.5cqi, 18px); }
 .td-xlabels > span { unicode-bidi: plaintext; flex: 1 1 0; min-inline-size: 0; text-align: center; white-space: nowrap; overflow: visible; }
 .td-xlabels[data-span="month"] > span { text-align: start; }
-.td-hour-labels { justify-content: space-between; }
-.td-hour-labels > span { flex: 0 0 auto; }
+.td-hour-labels { position: relative; block-size: 1rem; }
+.td-hour-labels > span { position: absolute; flex: none; }
 
 /* Accuracy beside time: its own small chart on the same days (no second
    axis on the minutes chart). */
