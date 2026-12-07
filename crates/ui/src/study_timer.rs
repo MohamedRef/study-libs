@@ -94,8 +94,14 @@ static NEXT_ID: AtomicU64 = AtomicU64::new(1);
 /// daily goal, the minutes studied today and, on wider screens, the minutes
 /// left. Minutes only, so nothing ticks while he reads. A press opens a
 /// small card (this lesson, today, goal, left) with a button that hides the
-/// numbers; hidden, only a small clock stays to bring them back. In focus
-/// mode (`FOCUS_CSS`) the pill keeps the ring alone.
+/// numbers; hidden, only a small clock stays to bring them back. The card is
+/// a native popover (top layer: outside press and Escape close it, and no
+/// bar clips it). In a narrow bar the minutes sit inside the ring and the
+/// words move to the card; in focus mode (`FOCUS_CSS`) the ring is alone.
+///
+/// The app marks its lesson bar `container: study-bar / inline-size`, so
+/// the pill picks its shape from the room the bar really has (a sidebar or
+/// a larger text size included).
 ///
 /// The app owns the numbers and the choice: `today_ms` is everything
 /// already counted today (its own study time plus what this timer reported
@@ -115,7 +121,6 @@ pub fn StudyTimer(
 ) -> Element {
     let id = use_hook(|| NEXT_ID.fetch_add(1, Ordering::Relaxed));
     let mut sitting = use_signal(|| 0u64);
-    let mut open = use_signal(|| false);
     use_future(move || async move {
         let mut eval = document::eval(&STUDY_TIMER_JS.replace("__ID__", &id.to_string()));
         while let Ok(delta) = eval.recv::<f64>().await {
@@ -164,8 +169,7 @@ pub fn StudyTimer(
                 r#type: "button",
                 aria_label: "{label}",
                 title: "{label}",
-                aria_expanded: if open() { "true" } else { "false" },
-                onclick: move |_| open.toggle(),
+                "popovertarget": "study-timer-card-{id}",
                 if hidden {
                     svg {
                         class: "study-timer-clock",
@@ -182,29 +186,34 @@ pub fn StudyTimer(
                         path { d: "M12 7.5V12l3 2" }
                     }
                 } else {
-                    svg {
-                        class: "study-timer-ring",
-                        view_box: "0 0 24 24",
-                        width: "22",
-                        height: "22",
-                        "aria-hidden": "true",
-                        circle { class: "study-timer-track", cx: "12", cy: "12", r: "9" }
-                        if goal_min > 0 {
-                            circle {
-                                class: "study-timer-fill",
-                                cx: "12",
-                                cy: "12",
-                                r: "9",
-                                stroke_dasharray: "{dash}",
+                    span { class: "study-timer-dial",
+                        svg {
+                            class: "study-timer-ring",
+                            view_box: "0 0 24 24",
+                            width: "22",
+                            height: "22",
+                            "aria-hidden": "true",
+                            circle { class: "study-timer-track", cx: "12", cy: "12", r: "9" }
+                            if goal_min > 0 {
+                                circle {
+                                    class: "study-timer-fill",
+                                    cx: "12",
+                                    cy: "12",
+                                    r: "9",
+                                    stroke_dasharray: "{dash}",
+                                }
+                            }
+                            if done {
+                                path { class: "study-timer-check", d: "m8.5 12.2 2.3 2.3 4.7-4.9" }
+                            } else {
+                                path { class: "study-timer-hand", d: "M12 8v4l2.4 1.6" }
                             }
                         }
-                        if done {
-                            path { class: "study-timer-check", d: "m8.5 12.2 2.3 2.3 4.7-4.9" }
-                        } else {
-                            path { class: "study-timer-hand", d: "M12 8v4l2.4 1.6" }
+                        if !done {
+                            span { class: "study-timer-num", "aria-hidden": "true", "{spent}" }
                         }
                     }
-                    span { class: "study-timer-text num-ltr",
+                    span { class: "study-timer-text",
                         span { class: "study-timer-spent", {text.call(TimerText::Spent(spent))} }
                         match left {
                             Some(0) => rsx! {
@@ -218,50 +227,39 @@ pub fn StudyTimer(
                     }
                 }
             }
-            if open() {
-                div {
-                    class: "study-timer-scrim",
-                    "aria-hidden": "true",
-                    onclick: move |_| open.set(false),
-                }
-                div {
-                    class: "study-timer-card",
-                    role: "dialog",
-                    aria_label: "{name}",
-                    onkeydown: move |e: KeyboardEvent| {
-                        if e.key() == Key::Escape {
-                            open.set(false);
-                        }
-                    },
-                    ul { class: "study-timer-rows",
-                        li { {text.call(TimerText::Sitting(whole_minutes(sitting())))} }
-                        li { {text.call(TimerText::Today(spent))} }
-                        if goal_min > 0 {
-                            li { {text.call(TimerText::Goal(goal_min))} }
-                            li { class: "study-timer-row-left",
-                                if done {
-                                    {text.call(TimerText::DoneLong)}
-                                } else {
-                                    {text.call(TimerText::LeftLong(left.unwrap_or(0)))}
-                                }
+            div {
+                id: "study-timer-card-{id}",
+                class: "study-timer-card",
+                "popover": "auto",
+                role: "dialog",
+                aria_label: "{name}",
+                ul { class: "study-timer-rows",
+                    li { {text.call(TimerText::Sitting(whole_minutes(sitting())))} }
+                    li { {text.call(TimerText::Today(spent))} }
+                    if goal_min > 0 {
+                        li { {text.call(TimerText::Goal(goal_min))} }
+                        li { class: "study-timer-row-left",
+                            if done {
+                                {text.call(TimerText::DoneLong)}
+                            } else {
+                                {text.call(TimerText::LeftLong(left.unwrap_or(0)))}
                             }
                         }
                     }
-                    if goal_min > 0 {
-                        div { class: "study-timer-bar", "aria-hidden": "true",
-                            span { style: "inline-size: {share * 100.0:.1}%" }
-                        }
+                }
+                if goal_min > 0 {
+                    div { class: "study-timer-bar", "aria-hidden": "true",
+                        span { style: "inline-size: {share * 100.0:.1}%" }
                     }
-                    p { class: "study-timer-note", {text.call(TimerText::Paused)} }
-                    button {
-                        class: "study-timer-hide",
-                        r#type: "button",
-                        onclick: move |_| {
-                            open.set(false);
-                            on_hidden.call(!hidden);
-                        },
-                        {text.call(if hidden { TimerText::Show } else { TimerText::Hide })}
-                    }
+                }
+                p { class: "study-timer-note", {text.call(TimerText::Paused)} }
+                button {
+                    class: "study-timer-hide",
+                    r#type: "button",
+                    "popovertarget": "study-timer-card-{id}",
+                    "popovertargetaction": "hide",
+                    onclick: move |_| on_hidden.call(!hidden),
+                    {text.call(if hidden { TimerText::Show } else { TimerText::Hide })}
                 }
             }
         }
@@ -370,6 +368,15 @@ mod tests {
         );
         assert!(html.contains("study-timer-fill"), "{html}");
         assert!(!html.contains("data-hidden"), "{html}");
+        // A native popover card, opened by the pill and closed by Hide.
+        assert!(
+            html.contains("popover=\"auto\"") && html.contains("popovertarget=\"study-timer-card-"),
+            "{html}"
+        );
+        assert!(
+            html.contains("popovertargetaction=\"hide\"") && html.contains(">hide<"),
+            "{html}"
+        );
     }
 
     #[test]
@@ -394,8 +401,14 @@ mod tests {
             html.contains("data-hidden=\"true\"") && html.contains("study-timer-clock"),
             "{html}"
         );
+        let pill = &html[..html.find("class=\"study-timer-card\"").unwrap()];
         assert!(
-            !html.contains("25m") && !html.contains("today 25"),
+            !pill.contains("25m") && !pill.contains("today 25"),
+            "{pill}"
+        );
+        // The card still has the numbers and offers to show them again.
+        assert!(
+            html.contains("today 25") && html.contains(">show<"),
             "{html}"
         );
     }

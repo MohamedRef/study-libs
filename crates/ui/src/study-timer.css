@@ -43,7 +43,22 @@
   outline-offset: 2px;
 }
 
+.study-timer-dial { position: relative; display: inline-grid; place-items: center; flex: none; }
 .study-timer-ring { flex: none; transform: rotate(-90deg); }
+.study-timer-num {
+  display: none;
+  position: absolute;
+  inset: 0;
+  align-content: center;
+  text-align: center;
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--text, currentColor);
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+}
 .study-timer-ring circle { fill: none; stroke-width: 2.2; }
 .study-timer-track { stroke: var(--line, currentColor); opacity: 0.7; }
 .study-timer-fill {
@@ -69,28 +84,32 @@
 .study-timer-left { opacity: 0.85; font-size: 0.8rem; }
 .study-timer-left::before { content: "·"; margin-inline-end: 0.35rem; opacity: 0.6; }
 
-/* Narrow bars keep the ring and today's minutes; the card has the rest. */
-@media (max-width: 30rem) {
-  .study-timer-left { display: none; }
-  .study-timer-pill { padding-inline: 0.4rem 0.55rem; gap: 0.25rem; }
+/* A narrow bar (the app marks it `container: study-bar / inline-size`):
+   the minutes move inside the ring and the words go to the card, so the
+   bar never overflows. The dial is a little narrower than a full target;
+   its height stays the full target. In rem, so a larger text size moves
+   to the dial sooner. */
+@container study-bar (max-width: 33.99rem) {
+  .study-timer-text { display: none; }
+  .study-timer-pill { min-inline-size: 36px; padding-inline: 0; justify-content: center; }
+  .study-timer-ring { inline-size: 32px; block-size: 32px; }
+  .study-timer-dial .study-timer-num { display: grid; }
+  .study-timer-dial:has(.study-timer-num) .study-timer-hand { display: none; }
 }
 /* Focus mode: the ring alone. */
-[data-study-focus="on"] .study-timer-text { display: none; }
+[data-study-focus="on"] .study-timer-text,
+[data-study-focus="on"] .study-timer-dial .study-timer-num { display: none; }
+[data-study-focus="on"] .study-timer-dial .study-timer-hand { display: inline; }
 [data-study-focus="on"] .study-timer-pill { padding-inline: 0; justify-content: center; }
 
-.study-timer-scrim {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-}
+/* The card is a native popover in the top layer: it sits under the bar,
+   centred, on every width. */
 .study-timer-card {
-  position: absolute;
-  inset-block-start: calc(100% + 0.35rem);
-  inset-inline-end: 0;
-  z-index: 61;
-  inline-size: max-content;
-  min-inline-size: 14rem;
-  max-inline-size: min(20rem, calc(100vw - 2rem));
+  position: fixed;
+  inset: 4.25rem 0 auto;
+  margin-inline: auto;
+  margin-block: 0;
+  inline-size: min(20rem, calc(100vw - 1.5rem));
   padding: 0.9rem 1rem;
   border: 1px solid var(--line, currentColor);
   border-radius: var(--radius, 14px);
@@ -99,8 +118,10 @@
   box-shadow: 0 10px 30px rgb(0 0 0 / 0.14);
   font-size: 0.9rem;
   line-height: 1.5;
-  white-space: normal;
+  text-align: start;
 }
+.study-timer-card:not(:popover-open) { display: none; }
+.study-timer-card::backdrop { background: transparent; }
 .study-timer-rows { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.2rem; }
 .study-timer-row-left { font-weight: 600; color: var(--ui-brand, var(--accent)); }
 .study-timer-bar {
