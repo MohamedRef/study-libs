@@ -50,6 +50,20 @@ pub fn minutes_left(spent_ms: u64, goal_min: u32) -> Option<u32> {
     (goal_min > 0).then(|| goal_min.saturating_sub(whole_minutes(spent_ms)))
 }
 
+/// A stopwatch reading that grows a field as it needs one: seconds alone
+/// ("07"), then minutes ("12:07"), then hours ("1:12:07").
+pub fn clock_text(ms: u64) -> String {
+    let s = ms / 1000;
+    let (h, m, sec) = (s / 3600, s / 60 % 60, s % 60);
+    if h > 0 {
+        format!("{h}:{m:02}:{sec:02}")
+    } else if m > 0 {
+        format!("{m:02}:{sec:02}")
+    } else {
+        format!("{sec:02}")
+    }
+}
+
 /// How far today is toward the goal, from 0 to 1 (0 without a goal).
 pub fn goal_share(spent_ms: u64, goal_min: u32) -> f64 {
     if goal_min == 0 {
@@ -68,15 +82,17 @@ pub enum TimerText {
     Left(u32),
     /// The pill once the goal is met.
     Done,
-    /// Card row: minutes in this lesson since it opened.
+    /// Card capsule: minutes in this lesson since it opened.
     Sitting(u32),
-    /// Card row: minutes studied today.
+    /// Minutes studied today (the timer's accessible summary).
     Today(u32),
-    /// Card row: the daily goal.
+    /// Card: the caption under the live clock of today's time.
+    Clock,
+    /// Card capsule: the daily goal.
     Goal(u32),
-    /// Card row: minutes left to the goal.
+    /// Card capsule: minutes left to the goal.
     LeftLong(u32),
-    /// Card row: the goal is met.
+    /// Card capsule: the goal is met.
     DoneLong,
     /// Card note: the timer pauses by itself.
     Paused,
@@ -93,8 +109,9 @@ static NEXT_ID: AtomicU64 = AtomicU64::new(1);
 /// A quiet study timer for a lesson's bar: a thin ring filling toward the
 /// daily goal, the minutes studied today and, on wider screens, the minutes
 /// left. Minutes only, so nothing ticks while he reads. A press opens a
-/// small card (this lesson, today, goal, left) with a button that hides the
-/// numbers; hidden, only a small clock stays to bring them back. The card is
+/// small card: today's time as a live stopwatch (seconds, growing to
+/// minutes and hours), coloured capsules for this lesson, the goal and what
+/// is left, and a button that hides the numbers; hidden, only a small clock stays to bring them back. The card is
 /// a native popover (top layer: outside press and Escape close it, and no
 /// bar clips it). In a narrow bar the minutes sit inside the ring and the
 /// words move to the card; in focus mode (`FOCUS_CSS`) the ring is alone.
@@ -233,12 +250,28 @@ pub fn StudyTimer(
                 "popover": "auto",
                 role: "dialog",
                 aria_label: "{name}",
+                div { class: "study-timer-watch",
+                    // The page script keeps this reading live while the card
+                    // is open (today_ms plus what it has not reported yet).
+                    span {
+                        class: "study-timer-watch-num",
+                        dir: "ltr",
+                        "data-base-ms": "{today_ms}",
+                        {clock_text(today_ms)}
+                    }
+                    span { class: "study-timer-watch-label", {text.call(TimerText::Clock)} }
+                }
                 ul { class: "study-timer-rows",
-                    li { {text.call(TimerText::Sitting(whole_minutes(sitting())))} }
-                    li { {text.call(TimerText::Today(spent))} }
+                    li { class: "study-timer-chip", "data-tone": "lesson",
+                        {text.call(TimerText::Sitting(whole_minutes(sitting())))}
+                    }
                     if goal_min > 0 {
-                        li { {text.call(TimerText::Goal(goal_min))} }
-                        li { class: "study-timer-row-left",
+                        li { class: "study-timer-chip", "data-tone": "goal",
+                            {text.call(TimerText::Goal(goal_min))}
+                        }
+                        li {
+                            class: "study-timer-chip",
+                            "data-tone": if done { "done" } else { "left" },
                             if done {
                                 {text.call(TimerText::DoneLong)}
                             } else {
@@ -310,6 +343,18 @@ mod tests {
     }
 
     #[test]
+    fn the_clock_grows_a_field_when_it_needs_one() {
+        assert_eq!(clock_text(0), "00");
+        assert_eq!(clock_text(7_900), "07");
+        assert_eq!(clock_text(59_999), "59");
+        assert_eq!(clock_text(60_000), "01:00");
+        assert_eq!(clock_text(12 * 60_000 + 7_000), "12:07");
+        assert_eq!(clock_text(3_600_000 - 1), "59:59");
+        assert_eq!(clock_text(3_600_000), "1:00:00");
+        assert_eq!(clock_text(10 * 3_600_000 + 5 * 60_000 + 9_000), "10:05:09");
+    }
+
+    #[test]
     fn minutes_and_goal_share() {
         assert_eq!(whole_minutes(59_999), 0);
         assert_eq!(whole_minutes(120_000), 2);
@@ -328,6 +373,7 @@ mod tests {
             TimerText::Done => "done".into(),
             TimerText::Sitting(m) => format!("this lesson {m}"),
             TimerText::Today(m) => format!("today {m}"),
+            TimerText::Clock => "studied today".into(),
             TimerText::Goal(m) => format!("goal {m}"),
             TimerText::LeftLong(m) => format!("{m} minutes left"),
             TimerText::DoneLong => "goal met".into(),
@@ -368,6 +414,18 @@ mod tests {
         );
         assert!(html.contains("study-timer-fill"), "{html}");
         assert!(!html.contains("data-hidden"), "{html}");
+        // The card: a live stopwatch of today and coloured capsules.
+        assert!(
+            html.contains("data-base-ms=\"1530000\"") && html.contains(">25:30<"),
+            "{html}"
+        );
+        assert!(html.contains(">studied today<"), "{html}");
+        for tone in ["lesson", "goal", "left"] {
+            assert!(
+                html.contains(&format!("data-tone=\"{tone}\"")),
+                "{tone}: {html}"
+            );
+        }
         // A native popover card, opened by the pill and closed by Hide.
         assert!(
             html.contains("popover=\"auto\"") && html.contains("popovertarget=\"study-timer-card-"),
@@ -387,6 +445,7 @@ mod tests {
             "{html}"
         );
         assert!(html.contains(">done<"), "{html}");
+        assert!(html.contains("data-tone=\"done\""), "{html}");
         let html = render(61 * 60_000, 0, false);
         assert!(
             !html.contains("study-timer-fill") && !html.contains("left"),
@@ -408,7 +467,7 @@ mod tests {
         );
         // The card still has the numbers and offers to show them again.
         assert!(
-            html.contains("today 25") && html.contains(">show<"),
+            html.contains(">25:00<") && html.contains(">show<"),
             "{html}"
         );
     }
@@ -423,6 +482,8 @@ mod tests {
             "dioxus.send",
             "__ID__",
             "removeEventListener",
+            "data-base-ms",
+            ":popover-open",
         ] {
             assert!(STUDY_TIMER_JS.contains(needle), "script lacks {needle}");
         }
