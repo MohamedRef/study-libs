@@ -561,3 +561,52 @@ fn the_explanation_renders_paragraphs_and_a_scrolling_table() {
     let empty = dioxus::ssr::render_element(rsx! { Explanation { blocks: vec![] } });
     assert!(empty.is_empty(), "{empty}");
 }
+
+#[test]
+fn time_dashboard_draws_every_part_as_something_to_open() {
+    fn app() -> Element {
+        rsx! {
+            TimeDashboard {
+                stats: sample(),
+                text: |d: DashText| format!("{d:?}"),
+                title: |(c, u): (String, String)| format!("{c}/{u}"),
+                on_open: |_| {},
+            }
+        }
+    }
+    let mut dom = VirtualDom::new(app);
+    dom.rebuild_in_place();
+    let html = dioxus::ssr::render(&dom);
+    assert_eq!(html.matches("<button class=\"td-tile").count(), 4, "{html}");
+    assert!(html.matches("<button").count() >= 4 + 7 + 3 + CALENDAR_WEEKS as usize * 7 - 6);
+    for part in [
+        "td-insights",
+        "td-compare",
+        "td-courses",
+        "td-cal-grid",
+        "td-weekdays",
+        "td-acc",
+    ] {
+        assert!(html.contains(part), "missing {part}");
+    }
+    assert!(!html.contains("<a "), "no links that go nowhere");
+}
+
+fn sample() -> crate::time_stats::TimeStats {
+    use crate::time_stats::{Entry, Kind, TimeStats};
+    let lesson = |day, hour, unit: &str, min: u64| Entry {
+        day,
+        hour,
+        course: "cvs".into(),
+        unit: unit.into(),
+        kind: Kind::Lesson,
+        ms: min * 60_000,
+        answers: 0,
+        right: 0,
+    };
+    let mut entries: Vec<Entry> = (0..20)
+        .map(|d| lesson(20_400 + d, 20, "cvs.L01", 25 + d as u64))
+        .collect();
+    entries.push(Entry::answer(20_419, 21, "cvs", "cvs.L02", 30_000, true));
+    TimeStats::new(entries, 20_419, 30)
+}
