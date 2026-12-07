@@ -1,6 +1,7 @@
 /* Study timer (StudyTimer). Quiet by design: muted text, a thin ring that
    fills toward the daily goal in the app's brand colour, minutes only (no
-   seconds ticking), no motion except the ring easing when a minute turns.
+   seconds ticking in the bar), no motion except the ring easing when a
+   minute turns. Only the card, when he opens it, shows a live stopwatch.
    Colour comes from role tokens only, so every theme (light, dark, black,
    paper) carries it. */
 .study-timer {
@@ -122,11 +123,57 @@
 }
 .study-timer-card:not(:popover-open) { display: none; }
 .study-timer-card::backdrop { background: transparent; }
-.study-timer-rows { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.2rem; }
-.study-timer-row-left { font-weight: 600; color: var(--ui-brand, var(--accent)); }
+/* Today's time as a stopwatch: seconds, then minutes, then hours, a field
+   added only when the number needs it. Ticks only while the card is open. */
+.study-timer-watch {
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+  margin-block: 0.1rem 0.75rem;
+}
+.study-timer-watch-num {
+  font-size: 2.4rem;
+  font-weight: 650;
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-brand, var(--accent));
+  unicode-bidi: isolate;
+}
+.study-timer-watch-label { color: var(--muted, inherit); font-size: 0.8rem; }
+
+/* This lesson, the goal and what is left as soft coloured capsules. The
+   hues are mixed into the theme's own surface and text, so they stay calm
+   on light, dark, black and paper themes. */
+.study-timer-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+}
+.study-timer-chip {
+  --tone: var(--ui-brand, var(--accent));
+  padding-block: 0.3rem;
+  padding-inline: 0.75rem;
+  border: 1px solid color-mix(in oklab, var(--tone) 30%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--tone) 13%, transparent);
+  color: color-mix(in oklab, var(--tone) 62%, var(--text, CanvasText));
+  font-size: 0.82rem;
+  font-weight: 550;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.study-timer-chip[data-tone="lesson"] { --tone: #3b82f6; }
+.study-timer-chip[data-tone="goal"] { --tone: #8b5cf6; }
+.study-timer-chip[data-tone="left"] { --tone: #f59e0b; }
+.study-timer-chip[data-tone="done"] { --tone: #10b981; }
 .study-timer-bar {
   block-size: 4px;
-  margin-block: 0.6rem 0.2rem;
+  margin-block: 0.75rem 0.2rem;
   border-radius: 999px;
   background: var(--line, currentColor);
   overflow: hidden;
