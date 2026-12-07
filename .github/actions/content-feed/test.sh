@@ -19,7 +19,8 @@ echo "$(pwd) $*" >> "$LOG"
 case "$1 $2" in
   "packs build")
     grep -q refuse content/lessons.txt && { echo "unknown field" >&2; exit 1; }
-    mkdir -p dist && cat content/lessons.txt > dist/pack ;;
+    mkdir -p dist && cat content/lessons.txt > dist/pack
+    if [[ -d curriculum ]]; then cat curriculum/* >> dist/pack; fi ;;
   "content changes") echo '[{"kind":"new","ar_eg":"x"}]' ;;
   "update manifest")
     all="$*"; out="${all##*--out }"; mkdir -p "$out"
@@ -58,6 +59,7 @@ EOF
 
 run() {
   LOG="$tmp/log" FEED="$feed" PATH="$bin:$PATH" GITHUB_REPOSITORY=o/r RUNNER_TEMP="$tmp/run" \
+    CONTENT_PATHS="${CONTENT_PATHS:-content}" \
     TOOLS=tools PREFIX=app CHANNELS=stable CHECKS=$'validate\nids check --base-pack {live}' \
     BUILD_PACK="packs build" PACK=dist/pack MANIFEST_ARGS="--asset content={tree}/dist/pack" LINES=true \
     SECRET_ENV=APP_UPDATE_SECRET SECRET=key RELEASE_WORKFLOW=release.yml DRY_RUN=true \
@@ -93,6 +95,26 @@ sed -i 's/"build":3/"build":1/' "$feed/update.json"
 echo "refuse" >> content/lessons.txt && git commit -qam refused
 out="$(run)"
 grep -q "can't build today's content" <<< "$out" || fail "$out"
+
+# Kabar's shape: the pack is the manifest's own `content` file, and the
+# lesson list lives in curriculum/, which counts as content too.
+git reset -q --hard HEAD^
+mkdir curriculum && echo "unit one" > curriculum/list.txt && git add . && git commit -qm curriculum
+git tag -d v2026.12.1 > /dev/null && git tag v2026.12.1
+echo "unit two" >> curriculum/list.txt && git commit -qam unit
+cat > "$feed/update.json" <<EOF
+{"version":"2026.12.1","build":1,"commit":"abc1234",
+ "assets":[{"platform":"android-arm64","file":"a.apk","sha256":"x"}],
+ "content":{"file":"pack","sha256":"$live_sha","size":11,"ui_build":1}}
+EOF
+grep -q "no content changed" <<< "$(run)" || fail "curriculum/ isn't content by default"
+: > "$tmp/log"
+out="$(CONTENT_PATHS="content curriculum" run)"
+grep -q "ready (1 line(s)); dry run" <<< "$out" || fail "$out"
+grep -q "ids check --base-pack $tmp/run/content-feed/stable/live.pack" "$tmp/log" \
+  || fail "the manifest's content file isn't the live pack"
+args="$(jq -r .args "$tmp/run/content-feed/stable/out/update.json")"
+[[ "$args" == *"--carry android-arm64"* && "$args" != *"--carry content"* ]] || fail "carried: $args"
 
 # No feed yet: skipped.
 rm "$feed/update.json"

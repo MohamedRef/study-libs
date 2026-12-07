@@ -19,6 +19,7 @@
 #   TOOLS            cargo package of the app's tools (batna-tools)
 #   PREFIX           feed tag prefix (batna → batna-stable)
 #   CHANNELS         channels to refresh, e.g. "stable beta alpha"
+#   CONTENT_PATHS    folders the content comes from (default "content")
 #   CHECKS           tools commands run in the released tree first, one per
 #                    line; {live} is the live feed's pack (e.g. ids check)
 #   BUILD_PACK       tools command that builds the pack in that tree
@@ -37,6 +38,8 @@ root="$(pwd)"
 head="$(git rev-parse HEAD)"
 build="$(git rev-list --count HEAD)"
 work="${RUNNER_TEMP:-/tmp}/content-feed"
+# shellcheck disable=SC2206 # folder names, one word each
+paths=(${CONTENT_PATHS:-content})
 mkdir -p "$work"
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$root/target}"
 
@@ -89,7 +92,7 @@ for channel in $CHANNELS; do
     say "$channel: v$version isn't behind main, skipped."
     continue
   fi
-  if git diff --quiet "$app" HEAD -- content; then
+  if git diff --quiet "$app" HEAD -- "${paths[@]}"; then
     say "$channel: no content changed since v$version."
     continue
   fi
@@ -98,8 +101,8 @@ for channel in $CHANNELS; do
   tree="$work/tree-${app::12}"
   if [[ ! -d "$tree" ]]; then
     git worktree add -q --detach "$tree" "$app"
-    rm -rf "$tree/content"
-    git archive HEAD content | tar -x -C "$tree"
+    for p in "${paths[@]}"; do rm -rf "${tree:?}/$p"; done
+    git archive HEAD "${paths[@]}" | tar -x -C "$tree"
     # shellcheck disable=SC2086 # BUILD_PACK is a tools command line on purpose
     if ! (cd "$tree" && old_tools $BUILD_PACK) > "$work/build-${app::12}.log" 2>&1; then
       touch "$tree/.refused"
@@ -111,8 +114,11 @@ for channel in $CHANNELS; do
     continue
   fi
   pack="$tree/$PACK"
-  live_file="$(jq -r '.assets[] | select(.platform == "content") | .file' "$dir/previous.json")"
-  live_sha="$(jq -r '.assets[] | select(.platform == "content") | .sha256' "$dir/previous.json")"
+  # The live pack: an asset of platform "content" (Batna, Steps) or the
+  # manifest's own `content` file (Kabar).
+  live_of() { jq -r --arg k "$1" '(.content[$k] // ([.assets[] | select(.platform == "content") | .[$k]] | first)) // empty' "$dir/previous.json"; }
+  live_file="$(live_of file)"
+  live_sha="$(live_of sha256)"
   if [[ "$(sha "$pack")" == "$live_sha" ]]; then
     say "$channel: the feed already has this content."
     continue
@@ -182,8 +188,9 @@ for channel in $CHANNELS; do
   gh release upload "$feed" "$dir/out/update.json.sig" "$dir/out/update.json" --clobber --repo "$repo"
   # Content files carry their build number; keep what this feed and the one
   # before name (a device may have just read it) and drop older packs.
-  keep="$( { jq -r '.assets[].file' "$dir/out/update.json"; jq -r '.assets[].file' "$dir/previous.json"; } | sort -u)"
-  gh api "repos/$repo/releases/tags/$feed" --jq '.assets[] | select(.name | test("-content.*\\.pack$")) | "\(.id) \(.name)"' \
+  files_of() { jq -r '.assets[].file, (.content.file // empty)' "$1"; }
+  keep="$( { files_of "$dir/out/update.json"; files_of "$dir/previous.json"; } | sort -u)"
+  gh api "repos/$repo/releases/tags/$feed" --jq '.assets[] | select(.name | test("-content.*\\.(pack|bundle)$")) | "\(.id) \(.name)"' \
     | while read -r id name; do
         grep -qxF "$name" <<< "$keep" || gh api -X DELETE "repos/$repo/releases/assets/$id" > /dev/null
       done
