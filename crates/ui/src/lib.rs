@@ -33,6 +33,11 @@ pub use study_timer::{
     today_ms, whole_minutes,
 };
 
+pub mod time_stats;
+
+mod time_dashboard;
+pub use time_dashboard::{CALENDAR_WEEKS, DashText, TIME_DASHBOARD_CSS, TimeDashboard};
+
 mod return_bar;
 pub use return_bar::{RETURN_BAR_CSS, ReturnBar};
 
