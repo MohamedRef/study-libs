@@ -427,7 +427,14 @@ impl TimeStats {
             goal_min,
             entries,
             days,
+            own_streak: None,
         }
+    }
+
+    /// Uses the app's own streak instead of the goal streak.
+    pub fn with_streak(mut self, streak: Streak) -> TimeStats {
+        self.own_streak = Some(streak);
+        self
     }
 
     pub fn day(&self, day: Day) -> DayTotal {
