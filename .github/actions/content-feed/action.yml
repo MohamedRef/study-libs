@@ -1,0 +1,76 @@
+name: Content feed without a release
+description: >
+  Publishes new lessons, questions and pictures to an app's release feeds
+  (stable, beta, alpha) as a content-only update: the pack is built with the
+  released app's own tools from today's content/ folder, the app files are
+  carried over, and the history entry names the lessons and lectures that
+  changed. Installed apps take it in the background; nothing to install.
+  Needs a full checkout (fetch-depth 0, tags) and a Rust toolchain.
+inputs:
+  tools:
+    description: Cargo package of the app's tools (batna-tools)
+    required: true
+  prefix:
+    description: Feed tag prefix (batna → batna-stable, batna-beta, …)
+    required: true
+  channels:
+    description: Channels to refresh, space-separated
+    required: false
+    default: stable beta alpha
+  checks:
+    description: >
+      Tools commands run in the released tree before publishing, one per
+      line; {live} is the live feed's content pack
+    required: false
+    default: validate
+  build-pack:
+    description: Tools command that builds the content pack
+    required: false
+    default: packs build --out dist/packs
+  pack:
+    description: The full pack it builds, relative to the tree
+    required: true
+  manifest-args:
+    description: Content arguments for `update manifest`; {tree} is the tree
+    required: true
+  lines:
+    description: The tools have `content changes` (what's new names the lessons)
+    required: false
+    default: "true"
+  secret-env:
+    description: The environment variable `update sign` reads the key from
+    required: true
+  secret:
+    description: The update signing key
+    required: true
+  release-workflow:
+    description: The app's release workflow file; nothing is published while it runs
+    required: false
+    default: release.yml
+  dry-run:
+    description: Build and sign, publish nothing
+    required: false
+    default: "false"
+  token:
+    description: Token that can upload to the feed releases
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        TOOLS: ${{ inputs.tools }}
+        PREFIX: ${{ inputs.prefix }}
+        CHANNELS: ${{ inputs.channels }}
+        CHECKS: ${{ inputs.checks }}
+        BUILD_PACK: ${{ inputs.build-pack }}
+        PACK: ${{ inputs.pack }}
+        MANIFEST_ARGS: ${{ inputs.manifest-args }}
+        LINES: ${{ inputs.lines }}
+        SECRET_ENV: ${{ inputs.secret-env }}
+        SECRET: ${{ inputs.secret }}
+        RELEASE_WORKFLOW: ${{ inputs.release-workflow }}
+        DRY_RUN: ${{ inputs.dry-run }}
+        GH_TOKEN: ${{ inputs.token }}
+      run: |
+        "$GITHUB_ACTION_PATH/content-feed.sh"

@@ -40,6 +40,14 @@ each app's `alerts.yml` (`on: workflow_run`): when a deploy or scheduled check
 fails on main it opens one "<workflow> failed on main" issue, and closes it
 when the next run passes.
 
+The [content feed action](.github/actions/content-feed/action.yml) publishes
+new lessons, questions and pictures to an app's stable, beta and alpha feeds
+without a release. It builds the content pack with the released app's own
+tools (tag `v<version>`) from today's `content/`, carries the app files over,
+and lists the lessons that changed in the feed's history, so installed apps
+take it in the background. Content the released tools refuse waits for the
+next release, and nothing is published while the app's release workflow runs.
+
 The web build (`crates/shell/web`) ships the content pack in 20 MiB parts
 (`split-pack.py`, joined by `web-pack.mjs`) and fails before deploying if any
 file passes 24 MiB (`check-assets.py`): Cloudflare refuses files over 25 MiB.
