@@ -27,6 +27,12 @@ pub use lesson_context::{LESSON_CONTEXT_CSS, LessonContext};
 mod focus_toggle;
 pub use focus_toggle::{FOCUS_CSS, FocusToggle};
 
+mod study_timer;
+pub use study_timer::{
+    DayTime, STUDY_TIMER_CSS, STUDY_TIMER_JS, StudyTimer, TimerText, goal_share, minutes_left,
+    today_ms, whole_minutes,
+};
+
 mod return_bar;
 pub use return_bar::{RETURN_BAR_CSS, ReturnBar};
 

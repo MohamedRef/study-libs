@@ -13,7 +13,7 @@ API. The apps own their curriculum, settings, interface and release pipeline.
 | `study-platform` | [crates/platform](crates/platform) | Document picker lifecycle and polling, and slow work off the UI thread (`off_thread`, `detach`) so buttons keep answering |
 | `study-storage` | [crates/storage](crates/storage) | Read-only SQLite metadata |
 | `study-testkit` | [crates/testkit](crates/testkit) | Versioned wire compatibility checks |
-| `study-ui` | [crates/ui](crates/ui) | Semantic cards, navigation rows, a compact curriculum tree the return-to-where-you-were bar, the focus-mode button and an answered question's explanation (why each option is right or wrong, the educational objective) |
+| `study-ui` | [crates/ui](crates/ui) | Semantic cards, navigation rows, a compact curriculum tree the return-to-where-you-were bar, the focus-mode button, the lesson study timer (today's active minutes toward the daily goal, hideable) and an answered question's explanation (why each option is right or wrong, the educational objective) |
 | `study-sync` | [crates/sync](crates/sync) | Sync retry backoff with product-owned limits, and the front/back script (`FOREGROUND_JS`) that pulls on return and pushes before leaving |
 | `study-assessment` | [crates/assessment](crates/assessment) | Stable seed and option ordering for medical exams and exports |
 | `study-sql` | [crates/sql](crates/sql) | SQLite value types, caller-owned schema steps and the Durable Object adapter |
