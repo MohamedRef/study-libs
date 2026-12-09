@@ -5,7 +5,7 @@ API. The apps own their curriculum, settings, interface and release pipeline.
 
 | Package | Owns | App inputs |
 | --- | --- | --- |
-| `study-lesson-scheduler` | Fair allocation, subject rotation, split lessons, the synced last place (`LastPlace`) and what Today's lesson button opens (`continue_lesson`) | Ordered lessons, the minutes available on each day and the learner's last place |
+| `study-lesson-scheduler` | Fair allocation, subject rotation, per-lesson deadlines (nearest exam first, `agendas_with_deadlines`), split lessons, the synced last place (`LastPlace`) and what Today's lesson button opens (`continue_lesson`) | Ordered lessons, the minutes available on each day and the learner's last place |
 | `study-review` | [crates/review](crates/review) | FSRS history preparation with product-owned review eligibility and clocks |
 | `study-update-ui` | Download progress math, accessibility and layout | Byte counts, translated labels, formatted numbers and theme accent |
 | `study-update-verify` | [crates/update-verify](crates/update-verify) | Shared signature and format verification with product-owned manifest types |
