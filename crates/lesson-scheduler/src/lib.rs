@@ -59,6 +59,19 @@ pub fn agendas(
     days: &[DayBudget],
     is_done: impl Fn(usize) -> bool,
 ) -> Vec<Agenda> {
+    agendas_with_deadlines(work, &vec![usize::MAX; work.len()], days, is_done)
+}
+
+/// [`agendas`] where each lesson has its own deadline: the index of the
+/// first day in `days` it may no longer use (its subject's exam day, or the
+/// start of that exam's practice days). Lessons with the nearest deadline
+/// come first; see [`schedule_with_deadlines`].
+pub fn agendas_with_deadlines(
+    work: &[LessonWork],
+    deadlines: &[usize],
+    days: &[DayBudget],
+    is_done: impl Fn(usize) -> bool,
+) -> Vec<Agenda> {
     let capacity: Vec<_> = days
         .iter()
         .map(|day| {
@@ -72,7 +85,7 @@ pub fn agendas(
     let Some((_, future)) = capacity.split_first() else {
         return Vec::new();
     };
-    let initial = schedule(work, &capacity);
+    let initial = schedule_with_deadlines(work, deadlines, &capacity);
     let mut initial_days = initial.days.into_iter();
     let portions = initial_days.next().unwrap_or_default();
     let completed: Vec<_> = (0..work.len()).map(is_done).collect();
@@ -87,7 +100,8 @@ pub fn agendas(
             let minutes = &mut outstanding[portion.lesson].minutes;
             *minutes = minutes.saturating_sub(portion.minutes);
         }
-        let future = schedule(&outstanding, future);
+        let later: Vec<usize> = deadlines.iter().map(|d| d.saturating_sub(1)).collect();
+        let future = schedule_with_deadlines(&outstanding, &later, future);
         (future.days, future.unassigned_minutes)
     } else {
         (initial_days.collect(), initial.unassigned_minutes)
@@ -172,60 +186,116 @@ pub fn review_progress(
 }
 
 pub fn schedule(lessons: &[LessonWork], capacities: &[u32]) -> Schedule {
-    let mut groups = BTreeMap::<&str, VecDeque<usize>>::new();
-    for (i, lesson) in lessons.iter().enumerate().filter(|(_, l)| l.minutes > 0) {
-        groups.entry(&lesson.group).or_default().push_back(i);
-    }
-    let mut groups = VecDeque::from_iter(groups.into_values());
+    schedule_with_deadlines(lessons, &vec![usize::MAX; lessons.len()], capacities)
+}
+
+/// [`schedule`] with a deadline per lesson (a day index it must land
+/// before; `usize::MAX` for the end of the calendar). Lessons are taken
+/// nearest deadline first, rotating subjects within one deadline, and each
+/// day takes enough that every deadline's work (with all earlier ones') fits
+/// the capacity left before it. Work a deadline can no longer reach stays
+/// unassigned. With one deadline this is exactly [`schedule`].
+pub fn schedule_with_deadlines(
+    lessons: &[LessonWork],
+    deadlines: &[usize],
+    capacities: &[u32],
+) -> Schedule {
+    let end = capacities.len();
+    let deadline = |i: usize| deadlines.get(i).copied().unwrap_or(usize::MAX).min(end);
+    let mut tiers: Vec<usize> = (0..lessons.len()).map(deadline).collect();
+    tiers.sort_unstable();
+    tiers.dedup();
+    let tier_of = |i: usize| tiers.binary_search(&deadline(i)).unwrap_or(0);
     let mut order = VecDeque::new();
-    while let Some(mut group) = groups.pop_front() {
-        if let Some(i) = group.pop_front() {
-            order.push_back((i, lessons[i].minutes));
+    for t in 0..tiers.len() {
+        let mut groups = BTreeMap::<&str, VecDeque<usize>>::new();
+        for (i, lesson) in lessons.iter().enumerate() {
+            if lesson.minutes > 0 && tier_of(i) == t {
+                groups.entry(&lesson.group).or_default().push_back(i);
+            }
         }
-        if !group.is_empty() {
-            groups.push_back(group);
+        let mut groups = VecDeque::from_iter(groups.into_values());
+        while let Some(mut group) = groups.pop_front() {
+            if let Some(i) = group.pop_front() {
+                order.push_back((i, lessons[i].minutes, t));
+            }
+            if !group.is_empty() {
+                groups.push_back(group);
+            }
         }
     }
-    let mut remaining: u32 = lessons.iter().map(|l| l.minutes).sum();
-    let mut capacity_left: u64 = capacities.iter().map(|&c| u64::from(c)).sum();
+    let mut left = vec![0u32; tiers.len()];
+    for (_, minutes, t) in &order {
+        left[*t] += minutes;
+    }
+    // Capacity from today up to each deadline.
+    let mut capacity_left: Vec<u64> = tiers
+        .iter()
+        .map(|&d| capacities[..d].iter().map(|&c| u64::from(c)).sum())
+        .collect();
     let mut days = Vec::with_capacity(capacities.len());
-    for &capacity in capacities {
+    for (today, &capacity) in capacities.iter().enumerate() {
+        // Work whose deadline has come stays unassigned.
+        order.retain(|(_, _, t)| tiers[*t] > today);
         let mut day = Vec::new();
+        let remaining: u32 = (0..tiers.len())
+            .filter(|&t| tiers[t] > today)
+            .map(|t| left[t])
+            .sum();
         if capacity > 0 && remaining > 0 {
-            let fair = (u64::from(remaining) * u64::from(capacity)).div_ceil(capacity_left);
+            // The fair share of the tightest deadline.
+            let mut fair = 0;
+            let mut upto = 0u64;
+            for t in 0..tiers.len() {
+                if tiers[t] <= today {
+                    continue;
+                }
+                upto += u64::from(left[t]);
+                if capacity_left[t] > 0 {
+                    fair = fair.max((upto * u64::from(capacity)).div_ceil(capacity_left[t]));
+                }
+            }
             let target = fair.min(u64::from(capacity)) as u32;
             let mut used = 0;
             while used < target {
-                let Some((index, left)) = order.front_mut() else {
+                let Some((index, minutes, tier)) = order.front_mut() else {
                     break;
                 };
                 // Keep a whole lesson together if tomorrow has room to absorb it.
                 let room = capacity - used;
-                if used > 0
-                    && *left > room
-                    && u64::from(remaining) <= capacity_left - u64::from(capacity)
-                {
+                let later_fits = || {
+                    let mut upto = 0u64;
+                    (0..tiers.len()).filter(|&t| tiers[t] > today).all(|t| {
+                        upto += u64::from(left[t]);
+                        upto <= capacity_left[t] - u64::from(capacity)
+                    })
+                };
+                if used > 0 && *minutes > room && later_fits() {
                     break;
                 }
-                let take = (*left).min(room);
+                let take = (*minutes).min(room);
                 day.push(Portion {
                     lesson: *index,
                     minutes: take,
                 });
-                remaining -= take;
+                left[*tier] -= take;
                 used += take;
-                *left -= take;
-                if *left == 0 {
+                *minutes -= take;
+                if *minutes == 0 {
                     order.pop_front();
                 }
             }
         }
-        capacity_left -= u64::from(capacity);
+        for (t, c) in capacity_left.iter_mut().enumerate() {
+            if tiers[t] > today {
+                *c -= u64::from(capacity);
+            }
+        }
         days.push(day);
     }
     Schedule {
         days,
-        unassigned_minutes: remaining,
+        unassigned_minutes: left.iter().sum(),
     }
 }
 
@@ -324,5 +394,112 @@ mod tests {
         );
         assert_eq!(review_progress(0, 1, 0, 0, 0, 40).percent, None);
         assert_eq!(unfinished_lesson_minutes(10, 3, 2), 4);
+    }
+
+    #[test]
+    fn the_nearest_deadline_comes_first_and_must_fit_before_it() {
+        // Subject "r" has its exam after day 2; "h" only at the end.
+        let lessons = [work("h", 6), work("r", 6), work("h", 6), work("r", 6)];
+        let s = schedule_with_deadlines(&lessons, &[usize::MAX, 2, usize::MAX, 2], &[8, 8, 8, 8]);
+        let by_day: Vec<Vec<usize>> = s
+            .days
+            .iter()
+            .map(|d| d.iter().map(|p| p.lesson).collect())
+            .collect();
+        // Both "r" lessons land on days 0 and 1, before "h" starts.
+        let r_minutes: u32 = s.days[..2]
+            .iter()
+            .flatten()
+            .filter(|p| p.lesson % 2 == 1)
+            .map(|p| p.minutes)
+            .sum();
+        assert_eq!(r_minutes, 12, "{by_day:?}");
+        assert_eq!(by_day[0][0], 1);
+        assert_eq!(s.unassigned_minutes, 0);
+        // Work a deadline can't reach stays unassigned.
+        let s = schedule_with_deadlines(&[work("r", 30), work("h", 4)], &[1, usize::MAX], &[8, 8]);
+        assert_eq!(s.unassigned_minutes, 22);
+        assert!(s.days[1].iter().all(|p| p.lesson == 1));
+    }
+
+    /// `schedule` before deadlines, kept to prove they changed nothing.
+    fn original_schedule(lessons: &[LessonWork], capacities: &[u32]) -> Schedule {
+        let mut groups = BTreeMap::<&str, VecDeque<usize>>::new();
+        for (i, lesson) in lessons.iter().enumerate().filter(|(_, l)| l.minutes > 0) {
+            groups.entry(&lesson.group).or_default().push_back(i);
+        }
+        let mut groups = VecDeque::from_iter(groups.into_values());
+        let mut order = VecDeque::new();
+        while let Some(mut group) = groups.pop_front() {
+            if let Some(i) = group.pop_front() {
+                order.push_back((i, lessons[i].minutes));
+            }
+            if !group.is_empty() {
+                groups.push_back(group);
+            }
+        }
+        let mut remaining: u32 = lessons.iter().map(|l| l.minutes).sum();
+        let mut capacity_left: u64 = capacities.iter().map(|&c| u64::from(c)).sum();
+        let mut days = Vec::with_capacity(capacities.len());
+        for &capacity in capacities {
+            let mut day = Vec::new();
+            if capacity > 0 && remaining > 0 {
+                let fair = (u64::from(remaining) * u64::from(capacity)).div_ceil(capacity_left);
+                let target = fair.min(u64::from(capacity)) as u32;
+                let mut used = 0;
+                while used < target {
+                    let Some((index, left)) = order.front_mut() else {
+                        break;
+                    };
+                    // Keep a whole lesson together if tomorrow has room to absorb it.
+                    let room = capacity - used;
+                    if used > 0
+                        && *left > room
+                        && u64::from(remaining) <= capacity_left - u64::from(capacity)
+                    {
+                        break;
+                    }
+                    let take = (*left).min(room);
+                    day.push(Portion {
+                        lesson: *index,
+                        minutes: take,
+                    });
+                    remaining -= take;
+                    used += take;
+                    *left -= take;
+                    if *left == 0 {
+                        order.pop_front();
+                    }
+                }
+            }
+            capacity_left -= u64::from(capacity);
+            days.push(day);
+        }
+        Schedule {
+            days,
+            unassigned_minutes: remaining,
+        }
+    }
+
+    #[test]
+    fn one_deadline_schedules_exactly_like_schedule() {
+        let lessons = [
+            work("a", 7),
+            work("b", 3),
+            work("a", 11),
+            work("c", 5),
+            work("b", 9),
+        ];
+        for caps in [
+            &[8u32, 0, 8, 0][..],
+            &[10, 0, 8],
+            &[5, 5, 5, 5, 5, 5],
+            &[3, 20, 0, 1],
+        ] {
+            let plain = original_schedule(&lessons, caps);
+            let end = schedule_with_deadlines(&lessons, &[caps.len(); 5], caps);
+            assert_eq!(plain.days, end.days);
+            assert_eq!(plain.unassigned_minutes, end.unassigned_minutes);
+        }
     }
 }
