@@ -7,6 +7,7 @@ permissions:
   contents: read
 jobs:
   rust:
+    name: Rust (fmt, clippy, tests, wasm32)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -22,6 +23,7 @@ jobs:
       - run: cargo test --workspace --locked
       - run: cargo check --workspace --locked --target wasm32-unknown-unknown
   worker-sql:
+    name: Worker SQL compiles (wasm32)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -33,6 +35,7 @@ jobs:
           targets: wasm32-unknown-unknown
       - run: cargo +1.92 check -p study-sql --features worker --locked --target wasm32-unknown-unknown
   lesson-layout:
+    name: Shell, UI and action checks
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -55,6 +58,8 @@ jobs:
         run: bash .github/actions/release-version/test.sh
       - name: Check content-only feeds against a throwaway repository
         run: bash .github/actions/content-feed/test.sh
+      - name: Check the failure alert opens, comments on and closes its issue
+        run: bash .github/actions/failure-alert/test.sh
       - name: Check web updates in an open study session
         run: node --test crates/shell/tests/web-update.mjs
       - name: Check the web content pack splits and joins back
