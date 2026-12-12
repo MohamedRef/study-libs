@@ -51,4 +51,12 @@ echo 2 > "$GH_FAILS"
 GH_OPEN=7 run "${self[@]}" RESULT=success 2>/dev/null | grep -q 'Closed #7'
 # The workflow_run way still works.
 run RUN_NAME=CI RUN_EVENT=push RUN_ACTOR=x RUN_CONCLUSION=failure RUN_SHA=abc RUN_URL=u | grep -q 'Opened #41'
+# GitHub evaluates ${{ }} even in an action's description (an example there
+# failed every alert job on 2026-12-12): no expression outside `runs`.
+python3 - "$here/action.yml" <<'PY'
+import sys
+text = open(sys.argv[1]).read()
+head = text.split("\nruns:")[0]
+assert "${{" not in head, "expression in the action's description or inputs"
+PY
 echo "failure-alert: all checks passed"

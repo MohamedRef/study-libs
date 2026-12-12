@@ -7,21 +7,13 @@ description: >
   2026-12-02). Runs a person started by hand are left alone: whoever started
   one is looking at it. Needs `issues: write`.
 
-  Use it as the last job of the watched workflow, so no separate run shows up
-  in the Actions list for every finished run:
-
-    alert:
-      name: Alert if main breaks
-      needs: [build, test]
-      if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-      runs-on: ubuntu-24.04
-      timeout-minutes: 5
-      permissions:
-        issues: write
-      steps:
-        - uses: MohamedRef/study-libs/.github/actions/failure-alert@<sha>
-          with:
-            result: ${{ contains(needs.*.result, 'failure') && 'failure' || (contains(needs.*.result, 'cancelled') && 'cancelled' || 'success') }}
+  Use it as the last job of the watched workflow (needs: every other job;
+  if: not cancelled, on main, not a pull request; permissions: issues
+  write), so no separate run shows up in the Actions list for every
+  finished run. Pass `result`: failure when any needed job failed or was
+  cancelled, success when one passed, skipped otherwise. Any app's ci.yml
+  has the job to copy. (No expressions in this text: GitHub evaluates them
+  even in a description.)
 
   Without `result` it reads a `workflow_run` event instead (the old
   alerts.yml way).
