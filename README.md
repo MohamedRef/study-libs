@@ -35,10 +35,12 @@ The [apt install action](.github/actions/apt-install/action.yml) installs
 Ubuntu packages (or Playwright's Chromium dependencies) through the first
 Ubuntu mirror that answers, so a runner mirror outage doesn't fail a job.
 
-The [failure alert action](.github/actions/failure-alert/action.yml) runs from
-each app's `alerts.yml` (`on: workflow_run`): when a deploy or scheduled check
-fails on main it opens one "<workflow> failed on main" issue, and closes it
-when the next run passes.
+The [failure alert action](.github/actions/failure-alert/action.yml) runs as
+the last job (`Alert if main breaks`) of each watched app workflow: when a
+deploy or scheduled check fails on main it opens one "<workflow> failed on
+main" issue, and closes it when the next run passes. Running inside the
+workflow, not from a separate `workflow_run` workflow, keeps the Actions list
+to real runs only. It retries GitHub API calls that come back cut off.
 
 The [content feed action](.github/actions/content-feed/action.yml) publishes
 new lessons, questions and pictures to an app's stable, beta and alpha feeds
