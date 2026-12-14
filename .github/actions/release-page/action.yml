@@ -1,0 +1,81 @@
+name: Release page
+description: >
+  Builds the page people install a release from by hand, laid out like
+  RustDesk's releases: a download table (one column per platform, one row
+  per architecture), first-time install steps, then the changelog from the
+  feed's newest history entry. Names the files the table links to
+  (<App>-<version>-android-arm64.apk, <App>-<version>-macos-arm64.zip) and
+  writes SHA256SUMS.txt beside them. The update feeds keep their own names.
+inputs:
+  app:
+    description: File and title name (Batna)
+    required: true
+  name:
+    description: Name in the page's text (باطنة); default the app name
+    required: false
+    default: ""
+  language:
+    description: ar (Egyptian Arabic) or en
+    required: false
+    default: ar
+  manifest:
+    description: The channel's update.json
+    required: true
+  channel:
+    description: alpha, beta or stable
+    required: true
+  apk:
+    description: Signed Android APK (arm64)
+    required: true
+  mac-zip:
+    description: Zipped, signed .app (Apple silicon)
+    required: true
+  web-url:
+    description: The web app, if there is one
+    required: false
+    default: ""
+  mac-dir:
+    description: Where the .app is installed
+    required: false
+    default: /Applications
+  out:
+    description: Folder for the renamed files and SHA256SUMS.txt
+    required: false
+    default: dist/human
+  notes:
+    description: Markdown file to write
+    required: false
+    default: dist/release-notes.md
+  notes-en:
+    description: Optional words above the changelog (English page only)
+    required: false
+    default: ""
+  notes-ar-eg:
+    description: Optional words above the changelog
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        APP: ${{ inputs.app }}
+        NAME: ${{ inputs.name }}
+        PAGE_LANG: ${{ inputs.language }}
+        MANIFEST: ${{ inputs.manifest }}
+        CHANNEL: ${{ inputs.channel }}
+        APK: ${{ inputs.apk }}
+        MAC_ZIP: ${{ inputs.mac-zip }}
+        WEB_URL: ${{ inputs.web-url }}
+        MAC_DIR: ${{ inputs.mac-dir }}
+        REPO: ${{ github.repository }}
+        OUT: ${{ inputs.out }}
+        NOTES: ${{ inputs.notes }}
+        NOTES_EN: ${{ inputs.notes-en }}
+        NOTES_AR_EG: ${{ inputs.notes-ar-eg }}
+        SCRIPT: ${{ github.action_path }}/release-page.sh
+      run: |
+        mkdir -p "$(dirname "$NOTES")"
+        bash "$SCRIPT"
+        (cd "$OUT" && cat SHA256SUMS.txt)
+        cat "$NOTES" >> "$GITHUB_STEP_SUMMARY"
