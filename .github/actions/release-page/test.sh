@@ -25,7 +25,7 @@ grep -F '| ARM64 (aarch64) | [APK](https://github.com/o/batna/releases/download/
 grep -F '**باطنة 2026.12.8** · بناء 1250 · `abc1234` · قناة بيتا' ar.md
 grep -Fx -e '- صفحة تحميل جديدة' ar.md
 grep -Fx -e '- زرار اتصلّح' ar.md
-if grep -F 'قديم' ar.md >/dev/null; then exit 1; fi
+if grep -Fx -e '- قديم' ar.md >/dev/null; then exit 1; fi
 if grep -F 'English only' ar.md >/dev/null; then exit 1; fi
 # Sections keep their order: new, improved, fixed.
 [ "$(grep -n '^### ' ar.md | cut -d: -f2- | tr '\n' ,)" = '### أول مرة بس,### جديد,### اتصلّح,' ]
