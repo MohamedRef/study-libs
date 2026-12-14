@@ -53,6 +53,15 @@ The live pack is either a feed asset of platform `content` (Batna, Steps) or
 the manifest's own `content` file (Kabar), and `content-paths` names every
 folder the content comes from (Kabar adds `curriculum`).
 
+The [release page action](.github/actions/release-page/action.yml) builds the
+page a release is installed from by hand (`v<version>`), laid out like
+RustDesk's releases: a download table with one column per platform (Android,
+macOS, web) and one row per architecture, first-time install steps, then the
+changelog from the feed's newest history entry. It names the files the table
+links to `<App>-<version>-android-arm64.apk` and
+`<App>-<version>-macos-arm64.zip`, with `SHA256SUMS.txt` beside them. The
+update feeds keep their own file names, which installed apps read.
+
 The web build (`crates/shell/web`) ships the content pack in 20 MiB parts
 (`split-pack.py`, joined by `web-pack.mjs`) and fails before deploying if any
 file passes 24 MiB (`check-assets.py`): Cloudflare refuses files over 25 MiB.

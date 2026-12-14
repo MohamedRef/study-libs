@@ -58,6 +58,8 @@ jobs:
         run: bash .github/actions/release-version/test.sh
       - name: Check content-only feeds against a throwaway repository
         run: bash .github/actions/content-feed/test.sh
+      - name: Check the release page's download table, file names and changelog
+        run: bash .github/actions/release-page/test.sh
       - name: Check the failure alert opens, comments on and closes its issue
         run: bash .github/actions/failure-alert/test.sh
       - name: Check web updates in an open study session
