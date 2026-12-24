@@ -148,7 +148,7 @@ impl fmt::Display for LinkProblem {
                 target_kind,
             } => write!(
                 f,
-                "{id}: same_as {target}, but {id} is a {kind} and {target} is a {target_kind}; only items of one kind share a review"
+                "{id}: same_as {target}, but {id} is kind {kind} and {target} is kind {target_kind}; only items of one kind share a review"
             ),
         }
     }
