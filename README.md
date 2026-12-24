@@ -40,7 +40,9 @@ the last job (`Alert if main breaks`) of each watched app workflow: when a
 deploy or scheduled check fails on main it opens one "<workflow> failed on
 main" issue, and closes it when the next run passes. Running inside the
 workflow, not from a separate `workflow_run` workflow, keeps the Actions list
-to real runs only. It retries GitHub API calls that come back cut off.
+to real runs only. Any needed job that did not pass or skip counts as a
+failure, a job no runner picked up included, and so does a scheduled run that
+ended cancelled. It retries GitHub API calls that come back cut off.
 
 The [content feed action](.github/actions/content-feed/action.yml) publishes
 new lessons, questions and pictures to an app's stable, beta and alpha feeds

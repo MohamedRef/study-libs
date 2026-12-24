@@ -33,7 +33,21 @@ run "${self[@]}" SELF_REF=refs/heads/x RESULT=failure >/dev/null
 # Started by hand, or cancelled: nothing happens.
 run "${self[@]}" SELF_EVENT=workflow_dispatch SELF_ACTOR=someone RESULT=failure >/dev/null
 [ ! -s "$GH_LOG" ]
-run "${self[@]}" RESULT=cancelled >/dev/null
+run "${self[@]}" SELF_EVENT=push RESULT=cancelled >/dev/null
+[ ! -s "$GH_LOG" ]
+# A scheduled run that ended cancelled (no runner in time) alerts.
+run "${self[@]}" RESULT=cancelled | grep -q 'Opened #41'
+grep -q 'ended \*\*cancelled\*\*' "$GH_LOG"
+# needs-json: a job no runner picked up has no usual result; it is a failure.
+run "${self[@]}" NEEDS='{"macos":{"result":"","outputs":{}}}' | grep -q 'Opened #41'
+run "${self[@]}" NEEDS='{"macos":{"result":null}}' | grep -q 'Opened #41'
+run "${self[@]}" NEEDS='{"a":{"result":"success"},"b":{"result":"cancelled"}}' | grep -q 'Opened #41'
+run "${self[@]}" NEEDS='{"a":{"result":"success"},"b":{"result":"failure"}}' | grep -q 'Opened #41'
+# One pass with the rest skipped is a pass; all skipped alerts nothing.
+GH_OPEN=7 run "${self[@]}" NEEDS='{"a":{"result":"skipped"},"b":{"result":"success"}}' | grep -q 'Closed #7'
+run "${self[@]}" NEEDS='{"a":{"result":"skipped"},"b":{"result":"skipped"}}' | grep -q 'Ended skipped'
+[ ! -s "$GH_LOG" ]
+run "${self[@]}" NEEDS='{}' | grep -q 'Ended skipped'
 [ ! -s "$GH_LOG" ]
 # A failure with no open issue opens one.
 run "${self[@]}" RESULT=failure | grep -q 'Opened #41'
