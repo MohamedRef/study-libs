@@ -611,6 +611,14 @@ fn Courses(
                         {
                             let expanded = single || open().as_deref() == Some(c.course.as_str());
                             let course = c.course.clone();
+                            if course.is_empty() {
+                                // Time with no lesson: shown, but nothing to open.
+                                return rsx! {
+                                    div { class: "td-row",
+                                        ShareRow { share: c.clone(), peak, text, name: title.call((c.course.clone(), String::new())) }
+                                    }
+                                };
+                            }
                             rsx! {
                                 button {
                                     class: "td-row",
@@ -785,19 +793,26 @@ fn DayPanel(
                 ul { class: "td-units",
                     for u in units.into_iter().take(8) {
                         li { key: "{u.course}/{u.unit}",
-                            button {
-                                class: "td-row td-unit",
-                                title: t(DashText::OpenHint),
-                                onclick: {
-                                    let target = if u.unit.is_empty() {
-                                        Target::Course(u.course.clone())
-                                    } else {
-                                        Target::Unit { course: u.course.clone(), unit: u.unit.clone() }
-                                    };
-                                    move |_| on_open.call(target.clone())
-                                },
-                                ShareRow { share: u.clone(), peak, text, name: title.call((u.course.clone(), u.unit.clone())) }
-                                span { class: "td-chev", aria_hidden: "true" }
+                            if u.course.is_empty() {
+                                // Time with no lesson: shown, but nothing to open.
+                                div { class: "td-row td-unit",
+                                    ShareRow { share: u.clone(), peak, text, name: title.call((u.course.clone(), u.unit.clone())) }
+                                }
+                            } else {
+                                button {
+                                    class: "td-row td-unit",
+                                    title: t(DashText::OpenHint),
+                                    onclick: {
+                                        let target = if u.unit.is_empty() {
+                                            Target::Course(u.course.clone())
+                                        } else {
+                                            Target::Unit { course: u.course.clone(), unit: u.unit.clone() }
+                                        };
+                                        move |_| on_open.call(target.clone())
+                                    },
+                                    ShareRow { share: u.clone(), peak, text, name: title.call((u.course.clone(), u.unit.clone())) }
+                                    span { class: "td-chev", aria_hidden: "true" }
+                                }
                             }
                         }
                     }
