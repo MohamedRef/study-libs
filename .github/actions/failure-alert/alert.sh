@@ -2,6 +2,18 @@
 # Opens or closes the "<workflow> failed on main" issue; see action.yml.
 set -euo pipefail
 
+# NEEDS is `toJSON(needs)` of the alert job. Anything but success or skipped
+# is a failure: a job that no runner picked up shows in `needs` with none of
+# the usual results (Steps Mac, 2026-12-22 and 12-23), and the old expression
+# mapped that to "skipped", so three red nights opened no issue.
+if [ -n "${NEEDS:-}" ]; then
+  RESULT="$(jq -r '[.[] | .result // ""] as $r
+    | if ($r | any(. != "success" and . != "skipped")) then "failure"
+      elif ($r | any(. == "success")) then "success"
+      else "skipped" end' <<< "$NEEDS")"
+  echo "Needed jobs: $(jq -c 'map_values(.result)' <<< "$NEEDS") -> $RESULT"
+fi
+
 if [ -n "${RESULT:-}" ]; then
   # Called as the last job of the watched workflow.
   if [ "${SELF_REF:-}" != refs/heads/main ] || [ "${SELF_EVENT:-}" = pull_request ]; then
@@ -25,6 +37,14 @@ if [ "$EVENT" = workflow_dispatch ] && [ "$ACTOR" != "github-actions[bot]" ]; th
 fi
 case "$CONCLUSION" in
   success|failure|timed_out|startup_failure) ;;
+  # Nobody cancels a scheduled run by hand: a cancelled one is a job no runner
+  # picked up in time, and nothing was tested. On a push, a newer run
+  # replacing an older one is normal, so that stays quiet.
+  cancelled)
+    if [ "$EVENT" != schedule ]; then
+      echo "Ended cancelled on $EVENT: no alert."
+      exit 0
+    fi ;;
   *) echo "Ended $CONCLUSION: no alert."; exit 0 ;;
 esac
 

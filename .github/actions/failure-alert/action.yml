@@ -10,14 +10,26 @@ description: >
   Use it as the last job of the watched workflow (needs: every other job;
   if: not cancelled, on main, not a pull request; permissions: issues
   write), so no separate run shows up in the Actions list for every
-  finished run. Pass `result`: failure when any needed job failed or was
-  cancelled, success when one passed, skipped otherwise. Any app's ci.yml
-  has the job to copy. (No expressions in this text: GitHub evaluates them
-  even in a description.)
+  finished run. Pass `needs-json`, the alert job's needs as JSON: any
+  needed job that did not pass or skip (failed, cancelled, or never picked
+  up by a runner) counts as a failure, one pass with the rest skipped as a
+  success, all skipped as skipped. Any app's ci.yml has the job to copy. A
+  scheduled run that ends cancelled alerts too (no runner in time); a
+  cancelled push run does not (a newer run replaced it). (No expressions in
+  this text: GitHub evaluates them even in a description.)
+
+  The older `result` input (success, failure or skipped, worked out by the
+  caller) still works.
 
   Without `result` it reads a `workflow_run` event instead (the old
   alerts.yml way).
 inputs:
+  needs-json:
+    description: >
+      The alert job's needs, as toJSON of the needs context. Preferred over
+      result.
+    required: false
+    default: ""
   result:
     description: >
       success, failure or cancelled: the outcome of the jobs this one needs.
@@ -31,6 +43,7 @@ runs:
       env:
         GH_TOKEN: ${{ github.token }}
         GH_REPO: ${{ github.repository }}
+        NEEDS: ${{ inputs.needs-json }}
         RESULT: ${{ inputs.result }}
         RUN_NAME: ${{ github.event.workflow_run.name }}
         RUN_EVENT: ${{ github.event.workflow_run.event }}
