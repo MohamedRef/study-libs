@@ -1,5 +1,8 @@
 //! Shared review-history preparation. Consumers decide which events qualify,
 //! their order, and how their local clock maps each event to a study day.
+//! [`same_as`] links duplicate items so they share one schedule.
+
+pub mod same_as;
 
 /// A minimum of 400 training examples is required to fit personal weights.
 pub const MIN_REVIEWS_TO_OPTIMIZE: usize = 400;
