@@ -393,6 +393,8 @@ impl Insight {
         match self {
             Insight::GoalLeft { .. } | Insight::Welcome | Insight::RestUsed => Some(Target::Today),
             Insight::HitRate { .. } => Some(Target::Goal),
+            // Time with no course has nothing to open.
+            Insight::Focus { course, .. } if course.is_empty() => None,
             Insight::Focus { course, unit, .. } if !unit.is_empty() => Some(Target::Unit {
                 course: course.clone(),
                 unit: unit.clone(),

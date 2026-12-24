@@ -592,6 +592,46 @@ fn time_dashboard_draws_every_part_as_something_to_open() {
     assert!(!html.contains("<a "), "no links that go nowhere");
 }
 
+#[test]
+fn time_with_no_course_is_a_plain_row_with_nothing_to_open() {
+    fn app() -> Element {
+        let mut stats = sample();
+        stats = crate::time_stats::TimeStats::new(
+            stats
+                .entries
+                .into_iter()
+                .chain([crate::time_stats::Entry::answer(
+                    20_419, 22, "", "", 600_000, true,
+                )])
+                .collect(),
+            20_419,
+            30,
+        );
+        rsx! {
+            TimeDashboard {
+                stats,
+                text: |d: DashText| format!("{d:?}"),
+                title: |(c, u): (String, String)| format!("{c}/{u}"),
+                on_open: |_| {},
+            }
+        }
+    }
+    let mut dom = VirtualDom::new(app);
+    dom.rebuild_in_place();
+    let html = dioxus::ssr::render(&dom);
+    assert!(html.contains("<div class=\"td-row\""), "{html}");
+    assert!(html.contains("<bdi>/</bdi>"), "the row still shows: {html}");
+    assert!(
+        crate::time_stats::Insight::Focus {
+            pct: 50,
+            course: String::new(),
+            unit: String::new()
+        }
+        .target()
+        .is_none()
+    );
+}
+
 fn sample() -> crate::time_stats::TimeStats {
     use crate::time_stats::{Entry, Kind, TimeStats};
     let lesson = |day, hour, unit: &str, min: u64| Entry {

@@ -214,7 +214,7 @@ ul.study-agenda-preview {
 }
 .study-lesson-card :is(button, summary):focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
 
-@media (max-width: 600px) {
+@media (max-width: 599.98px) {
   .study-lesson-cards {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

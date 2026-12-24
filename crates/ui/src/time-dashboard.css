@@ -289,6 +289,9 @@ span.td-bar { cursor: default; }
   cursor: pointer;
 }
 .td-row:hover { background: var(--td-soft); }
+/* Time with no course ("no lesson") is a plain row: nothing to open. */
+div.td-row { cursor: default; }
+div.td-row:hover { background: transparent; }
 .td-row-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.3rem; flex: 1; min-inline-size: 0; }
 .td-row-top { display: flex; justify-content: space-between; gap: 0.6rem; font-size: 0.88rem; }
 .td-row-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-inline-size: 0; }
