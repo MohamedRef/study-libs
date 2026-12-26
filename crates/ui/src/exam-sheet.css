@@ -46,7 +46,7 @@
 .study-xs .xs-en { display: block; font-family: var(--font-latin, inherit); text-align: start; }
 .study-xs .xs-arrow { color: var(--muted, inherit); }
 .study-xs .xs-prompt { margin: 0 0 var(--sp-1, .25rem); font-weight: 700; }
-.study-xs .xs-points { margin: 0; padding-inline-start: 1.25rem; }
+.study-xs .xs-points { margin: 0; padding-inline-start: 2rem; }
 .study-xs .xs-hook {
   margin: var(--sp-2, .5rem) 0 0;
   padding: var(--sp-1, .25rem) var(--sp-2, .5rem);
