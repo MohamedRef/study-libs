@@ -743,7 +743,10 @@ fn exam_sheet_says_so_when_empty() {
 fn print_script_copies_the_sheet_and_prints_only_on_request() {
     let web = print_js(true);
     let native = print_js(false);
-    assert!(web.starts_with("return (function"), "eval hands back the answer: {web}");
+    assert!(
+        web.starts_with("return (function"),
+        "eval hands back the answer: {web}"
+    );
     assert!(web.contains(SHEET_ID) && web.contains("study-print"));
     assert!(web.contains("window.print()"));
     assert!(!native.contains("window.print()"));
