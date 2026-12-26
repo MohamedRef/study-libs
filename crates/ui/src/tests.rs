@@ -651,6 +651,110 @@ fn sample() -> crate::time_stats::TimeStats {
     TimeStats::new(entries, 20_419, 30)
 }
 
+fn sheet_parts() -> Vec<SheetPart> {
+    vec![
+        SheetPart {
+            key: "weak".into(),
+            heading: "ضعيف عندك".into(),
+            groups: vec![SheetGroup {
+                key: "res.L05".into(),
+                heading: "Analytic studies".into(),
+                entries: vec![
+                    SheetEntry::Fact {
+                        text: "Odds ratio is the measure of a **case-control** study".into(),
+                        answer: Some("OR = ad / bc".into()),
+                        cite: "slide 40".into(),
+                    },
+                    SheetEntry::Mine {
+                        text: "راجع الـ OR".into(),
+                        on: "Odds ratio".into(),
+                        tone: "yellow".into(),
+                        cite: String::new(),
+                    },
+                ],
+            }],
+        },
+        SheetPart {
+            key: "tables".into(),
+            heading: "الجداول".into(),
+            groups: vec![SheetGroup {
+                key: "res.L05".into(),
+                heading: "Analytic studies".into(),
+                entries: vec![SheetEntry::Table {
+                    title: "Case-control versus cohort".into(),
+                    columns: vec!["".into(), "Case-control".into(), "Cohort".into()],
+                    rows: vec![vec![
+                        "Direction".into(),
+                        "Backwards".into(),
+                        "Forwards".into(),
+                    ]],
+                    cite: "slide 60".into(),
+                }],
+            }],
+        },
+        SheetPart {
+            key: "hooks".into(),
+            heading: "التحشيشات".into(),
+            groups: vec![SheetGroup {
+                key: "res.L05".into(),
+                heading: "Analytic studies".into(),
+                entries: vec![],
+            }],
+        },
+    ]
+}
+
+#[test]
+fn exam_sheet_shows_only_parts_with_entries_in_order() {
+    let parts = sheet_parts();
+    assert_eq!(parts[0].len(), 2);
+    assert!(parts[2].is_empty());
+    let html = dioxus::ssr::render_element(rsx! {
+        ExamSheet { title: "Research", sub: "4 يناير".to_string(), parts, empty: "مفيش".to_string() }
+    });
+    assert!(html.contains(&format!("id=\"{SHEET_ID}\"")), "{html}");
+    let weak = html.find("data-part=\"weak\"").expect("weak part");
+    let tables = html.find("data-part=\"tables\"").expect("tables part");
+    assert!(weak < tables, "{html}");
+    assert!(
+        !html.contains("data-part=\"hooks\""),
+        "an empty part is left out: {html}"
+    );
+    assert!(!html.contains("مفيش"), "{html}");
+    // Bold runs, the answer, a row header and the highlight's colour.
+    assert!(html.contains("<strong>case-control</strong>"), "{html}");
+    assert!(html.contains("OR = ad / bc"), "{html}");
+    assert!(html.contains("<th scope=\"row\">Direction</th>"), "{html}");
+    assert!(html.contains("data-tone=\"yellow\""), "{html}");
+    // English runs left to right inside the Arabic page.
+    assert!(html.contains("lang=\"en\" dir=\"ltr\""), "{html}");
+}
+
+#[test]
+fn exam_sheet_says_so_when_empty() {
+    let html = dioxus::ssr::render_element(rsx! {
+        ExamSheet { title: "Research", sub: String::new(), parts: vec![], empty: "مفيش حاجة لسه".to_string() }
+    });
+    assert!(html.contains("مفيش حاجة لسه"), "{html}");
+    assert!(!html.contains("xs-sub"), "{html}");
+}
+
+#[test]
+fn print_script_copies_the_sheet_and_prints_only_on_request() {
+    let web = print_js(true);
+    let native = print_js(false);
+    assert!(
+        web.starts_with("return (function"),
+        "eval hands back the answer: {web}"
+    );
+    assert!(web.contains(SHEET_ID) && web.contains("study-print"));
+    assert!(web.contains("window.print()"));
+    assert!(!native.contains("window.print()"));
+    // The stylesheet prints only the copy and hides it on screen.
+    assert!(EXAM_SHEET_CSS.contains("#study-print { display: none; }"));
+    assert!(EXAM_SHEET_CSS.contains("body > *:not(#study-print)"));
+}
+
 #[test]
 fn phone_focus_hides_marked_extras_only_on_compact_beside_the_toggle() {
     let css = FOCUS_CSS;

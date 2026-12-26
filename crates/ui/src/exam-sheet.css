@@ -1,0 +1,126 @@
+/* The exam-night sheet (ExamSheet): a course's weak facts, notes,
+   highlights, mnemonics, key facts and tables on one page. English content
+   runs left to right inside the Arabic page; colour comes from role tokens
+   on screen and is plain black on white in print. */
+.study-xs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4, 1rem);
+}
+.study-xs .xs-head { margin: 0; }
+.study-xs .xs-title { margin: 0; font-size: var(--fs-lg, 1.25rem); }
+.study-xs .xs-sub { margin: var(--sp-1, .25rem) 0 0; color: var(--muted, inherit); font-size: var(--fs-sm, .875rem); }
+.study-xs .xs-empty { color: var(--muted, inherit); }
+.study-xs .xs-part {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3, .75rem);
+}
+.study-xs .xs-part-head {
+  margin: 0;
+  padding-block-end: var(--sp-1, .25rem);
+  border-block-end: 2px solid var(--accent, currentColor);
+  font-size: var(--fs-md, 1.0625rem);
+}
+.study-xs .xs-group-head {
+  margin: 0 0 var(--sp-2, .5rem);
+  color: var(--muted, inherit);
+  font-size: var(--fs-sm, .875rem);
+  font-weight: 700;
+}
+.study-xs .xs-entries {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2, .5rem);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.study-xs .xs-entries > li {
+  padding: var(--sp-2, .5rem) var(--sp-3, .75rem);
+  border-radius: var(--r-md, 10px);
+  background: var(--surface-2, var(--surface, transparent));
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.study-xs .xs-en { display: block; font-family: var(--font-latin, inherit); text-align: start; }
+.study-xs .xs-arrow { color: var(--muted, inherit); }
+.study-xs .xs-prompt { margin: 0 0 var(--sp-1, .25rem); font-weight: 700; }
+.study-xs .xs-points { margin: 0; padding-inline-start: 2rem; }
+.study-xs .xs-hook {
+  margin: var(--sp-2, .5rem) 0 0;
+  padding: var(--sp-1, .25rem) var(--sp-2, .5rem);
+  border-inline-start: 3px solid var(--accent, currentColor);
+}
+.study-xs .xs-cite {
+  display: block;
+  margin-block-start: var(--sp-1, .25rem);
+  color: var(--muted, inherit);
+  font-size: var(--fs-xs, .75rem);
+}
+.study-xs .xs-scroll { overflow-x: auto; }
+.study-xs table {
+  /* Whole words in cells: a narrow screen scrolls the table instead. */
+  overflow-wrap: normal;
+  border-collapse: collapse;
+  inline-size: 100%;
+  font-family: var(--font-latin, inherit);
+  font-size: var(--fs-sm, .875rem);
+}
+.study-xs th, .study-xs td {
+  padding: .25rem .5rem;
+  border: 1px solid var(--line, color-mix(in srgb, currentColor 25%, transparent));
+  text-align: start;
+  vertical-align: top;
+}
+.study-xs thead th { background: var(--surface, transparent); }
+.study-xs .xs-mine-text { margin: 0; white-space: pre-wrap; }
+.study-xs .xs-on { margin: var(--sp-1, .25rem) 0 0; color: var(--muted, inherit); font-size: var(--fs-xs, .75rem); }
+.study-xs .xs-mine[data-tone] { border-inline-start: 4px solid transparent; }
+.study-xs .xs-mine[data-tone="yellow"] { border-inline-start-color: #e7c100; }
+.study-xs .xs-mine[data-tone="green"] { border-inline-start-color: #3fa34d; }
+.study-xs .xs-mine[data-tone="blue"] { border-inline-start-color: #3b7ddd; }
+.study-xs .xs-mine[data-tone="pink"] { border-inline-start-color: #e0569b; }
+.study-xs .xs-mine[data-tone="orange"] { border-inline-start-color: #f08a24; }
+
+/* The print copy (print_js) lives under body and only ever shows on paper. */
+#study-print { display: none; }
+
+@media print {
+  @page { margin: 12mm; }
+  html.study-printing,
+  html.study-printing body {
+    block-size: auto !important;
+    min-block-size: 0 !important;
+    max-block-size: none !important;
+    overflow: visible !important;
+    background: #fff !important;
+    color: #000 !important;
+  }
+  html.study-printing body > *:not(#study-print) { display: none !important; }
+  html.study-printing #study-print {
+    display: block !important;
+    font-family: var(--font, system-ui, sans-serif);
+    color: #000;
+    background: #fff;
+    font-size: 11pt;
+    --muted: #444;
+    --accent: #000;
+    --line: #999;
+    --surface: #f2f2f2;
+    --surface-2: #fff;
+  }
+  #study-print .study-xs { gap: 8pt; }
+  #study-print .xs-entries > li {
+    padding: 2pt 0;
+    border-radius: 0;
+    background: none;
+    break-inside: avoid;
+  }
+  #study-print .xs-part-head,
+  #study-print .xs-group-head { break-after: avoid; }
+  #study-print .xs-scroll { overflow: visible; }
+  #study-print table { font-size: 9.5pt; overflow-wrap: anywhere; }
+  #study-print thead { display: table-header-group; }
+  #study-print tr { break-inside: avoid; }
+}
