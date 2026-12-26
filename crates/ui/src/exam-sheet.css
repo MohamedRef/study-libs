@@ -60,6 +60,8 @@
 }
 .study-xs .xs-scroll { overflow-x: auto; }
 .study-xs table {
+  /* Whole words in cells: a narrow screen scrolls the table instead. */
+  overflow-wrap: normal;
   border-collapse: collapse;
   inline-size: 100%;
   font-family: var(--font-latin, inherit);
@@ -98,6 +100,7 @@
   html.study-printing body > *:not(#study-print) { display: none !important; }
   html.study-printing #study-print {
     display: block !important;
+    font-family: var(--font, system-ui, sans-serif);
     color: #000;
     background: #fff;
     font-size: 11pt;
@@ -117,7 +120,7 @@
   #study-print .xs-part-head,
   #study-print .xs-group-head { break-after: avoid; }
   #study-print .xs-scroll { overflow: visible; }
-  #study-print table { font-size: 9.5pt; }
+  #study-print table { font-size: 9.5pt; overflow-wrap: anywhere; }
   #study-print thead { display: table-header-group; }
   #study-print tr { break-inside: avoid; }
 }
