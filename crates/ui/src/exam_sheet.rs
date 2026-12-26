@@ -85,14 +85,14 @@ impl SheetPart {
 /// The id the rendered sheet carries, for [`print_js`].
 pub const SHEET_ID: &str = "study-exam-sheet";
 
-/// Script that copies the sheet into the print box under `body`, replacing
-/// an earlier copy, and marks the page as printing. With `then_print`, it
-/// opens the browser's print dialog too (the web). Returns `true` from the
-/// script when the sheet was found.
+/// Script for `document::eval` that copies the sheet into the print box
+/// under `body`, replacing an earlier copy, and marks the page as printing.
+/// With `then_print`, it opens the browser's print dialog too (the web). It
+/// returns `true` when the sheet was found, so a native print waits for it.
 pub fn print_js(then_print: bool) -> String {
     let print = if then_print { "window.print();" } else { "" };
     format!(
-        r#"(function () {{
+        r#"return (function () {{
   var src = document.getElementById("{SHEET_ID}");
   if (!src) return false;
   var old = document.getElementById("study-print");
