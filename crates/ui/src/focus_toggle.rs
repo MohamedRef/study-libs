@@ -17,7 +17,10 @@ pub const FOCUS_CSS: &str = include_str!("focus.css");
 /// * the app's root carries `data-study-focus="on"` while the choice is on;
 /// * every piece of chrome to hide carries `data-study-chrome`;
 /// * the chrome hides only while a screen shows this button, so a list or
-///   settings page never loses its navigation.
+///   settings page never loses its navigation;
+/// * on a phone (under 600dp) the screen's extras, marked
+///   `data-study-extra`, hide too, so a study card shows only the way out,
+///   the progress, the question and answer, and the rating.
 #[component]
 pub fn FocusToggle(
     on: bool,

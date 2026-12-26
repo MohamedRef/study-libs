@@ -650,3 +650,21 @@ fn sample() -> crate::time_stats::TimeStats {
     entries.push(Entry::answer(20_419, 21, "cvs", "cvs.L02", 30_000, true));
     TimeStats::new(entries, 20_419, 30)
 }
+
+#[test]
+fn phone_focus_hides_marked_extras_only_on_compact_beside_the_toggle() {
+    let css = FOCUS_CSS;
+    let rule = r#"[data-study-focus="on"]:has(.study-focus-toggle) [data-study-extra]"#;
+    let at = css
+        .find(rule)
+        .expect("the extras rule keys on the root, the toggle and the marker");
+    let media = css[..at]
+        .rfind("@media")
+        .expect("extras hide in a media query");
+    assert_eq!(
+        &css[media..css[media..].find('{').map(|i| media + i).unwrap()],
+        "@media (max-width: 599.98px) ",
+        "only on compact widths"
+    );
+    assert!(css[at..].contains("display: none !important"));
+}
