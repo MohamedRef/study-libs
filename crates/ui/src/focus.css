@@ -3,11 +3,23 @@
    other chrome with data-study-chrome. The chrome steps aside only while a
    screen showing the toggle is open (a lesson, a study card, a question
    set); everywhere else navigation stays. Each app collapses its own grid
-   around the hidden chrome. The button is the icon alone on every width;
+   around the hidden chrome. On a phone it also hides what the screen marks
+   data-study-extra (see below). The button is the icon alone on every width;
    its label is the accessible name and tooltip. Colour comes from role
    tokens only. */
 [data-study-focus="on"]:has(.study-focus-toggle) [data-study-chrome] {
   display: none !important;
+}
+
+/* On a phone (compact, under 600dp) focus goes one step further: the screen
+   keeps only the way out, the progress, the question with its answer and
+   the rating. Everything else the screen marks data-study-extra (badges,
+   where-from lines, hints, optional chips, note and page tools) waits until
+   focus is off again. Tablets and desktops have the room, so they keep it. */
+@media (max-width: 599.98px) {
+  [data-study-focus="on"]:has(.study-focus-toggle) [data-study-extra] {
+    display: none !important;
+  }
 }
 
 .study-focus-toggle {
