@@ -48,6 +48,11 @@ pub use explanation::{
 
 pub mod settings_search;
 
+mod exam_sheet;
+pub use exam_sheet::{
+    EXAM_SHEET_CSS, ExamSheet, SHEET_ID, SheetEntry, SheetGroup, SheetPart, print_js,
+};
+
 /// Native root semantics of a shared card, including lists and reading items.
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
 pub enum CardElement {
