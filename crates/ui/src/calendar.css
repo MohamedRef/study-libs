@@ -26,7 +26,7 @@
   background: transparent;
   cursor: pointer;
 }
-.study-calendar-nav button { min-inline-size: 2.75rem; min-block-size: 2.75rem; padding-inline: .65rem; }
+.study-calendar-nav button { min-inline-size: var(--target, 2.75rem); min-block-size: var(--target, 2.75rem); padding-inline: .65rem; }
 .study-calendar button:disabled { opacity: .4; cursor: default; }
 .study-calendar:dir(rtl) :is(.study-calendar-prev, .study-calendar-next) span {
   display: inline-block;
@@ -47,7 +47,7 @@
   border-color: transparent;
   font-variant-numeric: tabular-nums;
   position: relative;
-  min-block-size: 2.75rem;
+  min-block-size: var(--target, 2.75rem);
   padding: .25rem 0 .35rem;
   min-inline-size: 0;
 }
@@ -116,7 +116,7 @@
   align-items: center;
   gap: .5rem;
   inline-size: 100%;
-  min-block-size: 2.75rem;
+  min-block-size: var(--target, 2.75rem);
   padding: .55rem .25rem;
   border: 0;
   text-align: start;
@@ -163,7 +163,7 @@
 .study-calendar-subject h4 { margin: 0; font: inherit; }
 .study-calendar .study-calendar-subject-open {
   display: flex; align-items: center; gap: .4rem;
-  inline-size: 100%; min-block-size: 2.75rem; padding: .2rem .25rem;
+  inline-size: 100%; min-block-size: var(--target, 2.75rem); padding: .2rem .25rem;
   font-size: .9em; font-weight: 750; text-align: start; border: 0; color: var(--calendar-ink);
 }
 .study-calendar-subject-open::before {

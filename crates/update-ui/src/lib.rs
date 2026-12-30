@@ -52,7 +52,9 @@ pub fn TransferProgressView(
     total: String,
     remaining: String,
     percent: String,
-    #[props(default = "var(--accent)")] accent: &'static str,
+    // Kabar's --accent is a pale container, so the bar takes the role
+    // token for brand ink first.
+    #[props(default = "var(--ui-brand, var(--accent))")] accent: &'static str,
 ) -> Element {
     rsx! {
         div { class: "update-transfer", style: "--study-transfer-accent: {accent}",
@@ -122,5 +124,10 @@ mod tests {
         assert!(html.contains("max=\"3\"") && html.contains("value=\"1\""));
         assert!(html.contains("dir=\"ltr\">٣٣%") && html.contains("فاضل"));
         assert!(!html.contains("التحقق"));
+        // Without an app accent the bar takes the brand ink role first.
+        assert!(
+            html.contains("--study-transfer-accent: var(--ui-brand, var(--accent))"),
+            "{html}"
+        );
     }
 }

@@ -21,7 +21,8 @@
   animation: study-return-in .2s ease-out;
 }
 .study-return button {
-  min-block-size: 44px;
+  /* At least the app's touch target (Batna and Steps --target is 48px). */
+  min-block-size: var(--target, 44px);
   border: 0;
   background: transparent;
   color: inherit;
@@ -65,7 +66,7 @@
   display: grid;
   place-items: center;
   flex: none;
-  inline-size: 44px;
+  inline-size: var(--target, 44px);
   border-radius: 999px;
   color: var(--muted, var(--text));
 }

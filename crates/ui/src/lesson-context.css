@@ -12,7 +12,7 @@
   gap: .15rem;
   min-inline-size: 0;
   max-inline-size: 8.75rem;
-  min-block-size: 44px;
+  min-block-size: var(--target, 44px);
   padding: .28rem .45rem;
   border: 1px solid var(--line);
   border-radius: .55rem;
@@ -23,9 +23,9 @@
   line-height: 1.35;
   text-align: start;
 }
-.study-lesson-context:hover { border-color: var(--accent); }
-.study-lesson-context:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.study-lesson-position { color: var(--accent); font-weight: 700; }
+.study-lesson-context:hover { border-color: var(--ui-brand, var(--accent)); }
+.study-lesson-context:focus-visible { outline: 2px solid var(--ui-brand, var(--accent)); outline-offset: 2px; }
+.study-lesson-position { color: var(--ui-brand, var(--accent)); font-weight: 700; }
 .study-lesson-count { display: flex; align-items: baseline; justify-content: space-between; gap: .45rem; }
 .study-lesson-count bdi { font-variant-numeric: tabular-nums; }
 .study-lesson-detail { color: var(--muted); }
