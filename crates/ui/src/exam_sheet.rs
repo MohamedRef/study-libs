@@ -87,10 +87,24 @@ pub const SHEET_ID: &str = "study-exam-sheet";
 
 /// Script for `document::eval` that copies the sheet into the print box
 /// under `body`, replacing an earlier copy, and marks the page as printing.
-/// With `then_print`, it opens the browser's print dialog too (the web). It
-/// returns `true` when the sheet was found, so a native print waits for it.
+/// With `then_print`, it opens the browser's print dialog too (the web), and
+/// takes the copy and the printing mark away once the dialog closes
+/// (`afterprint`), so the browser's own Print on another page later
+/// prints that page, not this sheet. A native print dialog (Android, the
+/// Mac) renders the page after the script returns, so there the copy stays
+/// until the next print replaces it. It returns `true` when the sheet was
+/// found, so a native print waits for it.
 pub fn print_js(then_print: bool) -> String {
-    let print = if then_print { "window.print();" } else { "" };
+    let print = if then_print {
+        r#"window.addEventListener("afterprint", function () {
+    var done = document.getElementById("study-print");
+    if (done) done.remove();
+    document.documentElement.classList.remove("study-printing");
+  }, { once: true });
+  window.print();"#
+    } else {
+        ""
+    };
     format!(
         r#"return (function () {{
   var src = document.getElementById("{SHEET_ID}");
