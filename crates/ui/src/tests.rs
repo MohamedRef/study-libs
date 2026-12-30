@@ -756,6 +756,22 @@ fn print_script_copies_the_sheet_and_prints_only_on_request() {
 }
 
 #[test]
+fn the_web_print_takes_its_copy_away_once_the_dialog_closes() {
+    // Left behind, the copy and the printing mark would make the browser's
+    // own Print on any later page print this sheet instead.
+    let web = print_js(true);
+    let listen = web.find(r#"addEventListener("afterprint""#).expect(&web);
+    let print = web.find("window.print()").unwrap();
+    assert!(listen < print, "listening before a blocking print: {web}");
+    let after = &web[listen..print];
+    assert!(after.contains(r#"getElementById("study-print")"#) && after.contains(".remove()"));
+    assert!(after.contains(r#"classList.remove("study-printing")"#));
+    assert!(after.contains("once: true"), "one cleanup per print");
+    // A native dialog renders the page after the script: the copy stays.
+    assert!(!print_js(false).contains("afterprint"));
+}
+
+#[test]
 fn phone_focus_hides_marked_extras_only_on_compact_beside_the_toggle() {
     let css = FOCUS_CSS;
     let rule = r#"[data-study-focus="on"]:has(.study-focus-toggle) [data-study-extra]"#;
