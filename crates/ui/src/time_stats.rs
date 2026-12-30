@@ -145,8 +145,22 @@ pub struct Entry {
     pub right: u32,
 }
 
+/// The most one answer counts as study time. An answer's time is the wall
+/// clock from the card coming up to the answer, so a card left open over
+/// lunch or overnight (the app in the background) would otherwise count
+/// hours. Long enough for a whole case.
+pub const ANSWER_CAP_MS: u64 = 20 * 60_000;
+
+/// The study time an answer that took `took_ms` counts, at most
+/// [`ANSWER_CAP_MS`]. The lesson timer and the dashboard both use it, so
+/// they agree.
+pub fn answer_ms(took_ms: u64) -> u64 {
+    took_ms.min(ANSWER_CAP_MS)
+}
+
 impl Entry {
-    /// One answer from a review or activity log.
+    /// One answer from a review or activity log; its time is capped
+    /// ([`answer_ms`]).
     pub fn answer(day: Day, hour: u8, course: &str, unit: &str, ms: u64, right: bool) -> Entry {
         Entry {
             day,
@@ -154,7 +168,7 @@ impl Entry {
             course: course.to_owned(),
             unit: unit.to_owned(),
             kind: Kind::Answers,
-            ms,
+            ms: answer_ms(ms),
             answers: 1,
             right: u32::from(right),
         }
@@ -205,9 +219,11 @@ impl DayTotal {
     }
 }
 
-/// Whole minutes in `ms`, a started minute rounded to the nearest.
+/// Whole minutes in `ms` (a started minute does not count yet), as the
+/// lesson timer shows them ([`crate::whole_minutes`]): 59:40 reads 59, never
+/// 60 on a day that is still short of a 60-minute goal.
 pub fn minutes(ms: u64) -> u32 {
-    u32::try_from((ms + 30_000) / 60_000).unwrap_or(u32::MAX)
+    crate::whole_minutes(ms)
 }
 
 fn percent(part: u32, whole: u32) -> Option<u32> {
@@ -910,6 +926,36 @@ mod tests {
         assert!(lines.contains(&Insight::Welcome));
         assert!(lines.contains(&Insight::GoalLeft { minutes: 25 }));
         assert_eq!(Insight::Welcome.target(), Some(Target::Today));
+    }
+
+    #[test]
+    fn minutes_read_like_the_timer_and_never_meet_the_goal_early() {
+        // 59 min 40 s against a 60-minute goal: the timer shows 59, 1 left.
+        let s = TimeStats::new(
+            vec![Entry {
+                ms: 59 * MIN + 40_000,
+                ..lesson(5, 20, "u", 0)
+            }],
+            5,
+            60,
+        );
+        let today = s.day(5);
+        assert!(!s.met(5));
+        assert_eq!(today.minutes(), crate::whole_minutes(today.ms()));
+        assert_eq!(today.minutes(), 59);
+        assert!(
+            s.insights(Span::Day)
+                .contains(&Insight::GoalLeft { minutes: 1 })
+        );
+    }
+
+    #[test]
+    fn an_answer_left_open_counts_at_most_the_cap() {
+        // A card left open overnight, answered in the morning.
+        let e = Entry::answer(5, 7, "c", "u", 8 * 60 * MIN, true);
+        assert_eq!(e.ms, ANSWER_CAP_MS);
+        assert_eq!(Entry::answer(5, 7, "c", "u", 40_000, true).ms, 40_000);
+        assert_eq!(answer_ms(u64::from(u32::MAX)), ANSWER_CAP_MS);
     }
 
     #[test]
