@@ -161,7 +161,8 @@
   border: 1px solid color-mix(in oklab, var(--tone) 30%, transparent);
   border-radius: 999px;
   background: color-mix(in oklab, var(--tone) 13%, transparent);
-  color: color-mix(in oklab, var(--tone) 62%, var(--text, CanvasText));
+  /* 55% keeps the amber "left" chip at 4.5:1 or more on a light theme. */
+  color: color-mix(in oklab, var(--tone) 55%, var(--text, CanvasText));
   font-size: 0.82rem;
   font-weight: 550;
   line-height: 1.35;

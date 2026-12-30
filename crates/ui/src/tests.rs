@@ -772,3 +772,83 @@ fn phone_focus_hides_marked_extras_only_on_compact_beside_the_toggle() {
     );
     assert!(css[at..].contains("display: none !important"));
 }
+
+#[test]
+fn study_progress_reads_its_percent_and_an_empty_goal_reads_complete() {
+    let html = dioxus::ssr::render_element(rsx! {
+        StudyProgress { done: 3, total: 4, label: "Lecture" }
+        StudyProgress { done: 0, total: 0, ring: true, empty_is_complete: true }
+    });
+    assert!(html.contains("aria-valuetext=\"75%\""), "{html}");
+    assert!(html.contains("aria-valuetext=\"100%\""), "{html}");
+}
+
+/// Every shared control a finger presses is at least the app's touch
+/// target: Batna and Steps set `--target: 48px`; Kabar, which has no
+/// `--target`, keeps the size it had.
+#[test]
+fn shared_controls_reach_the_apps_touch_target() {
+    let sheets = [
+        ("agenda", AGENDA_CSS),
+        ("calendar", crate::calendar::CALENDAR_CSS),
+        ("curriculum", CURRICULUM_CSS),
+        ("lesson-context", LESSON_CONTEXT_CSS),
+        ("return-bar", RETURN_BAR_CSS),
+        ("time-dashboard", TIME_DASHBOARD_CSS),
+        ("focus", FOCUS_CSS),
+        ("study-timer", STUDY_TIMER_CSS),
+    ];
+    for (name, css) in sheets {
+        for line in css.lines() {
+            let line = line.trim();
+            for prop in ["min-block-size:", "min-inline-size:"] {
+                let Some(at) = line.find(prop) else { continue };
+                let value = line[at + prop.len()..].trim_start();
+                // A fixed 44px or 2.75rem is a touch control that skips the token.
+                for fixed in ["44px", "2.75rem"] {
+                    assert!(
+                        !value.starts_with(fixed),
+                        "{name}: `{line}` should use var(--target, …)"
+                    );
+                }
+            }
+        }
+    }
+    assert!(RETURN_BAR_CSS.contains("inline-size: var(--target, 44px)"));
+    assert!(AGENDA_CSS.contains("summary { min-block-size: var(--target"));
+}
+
+/// Kabar's --accent is a pale container, so shared text takes --ui-brand
+/// first wherever it is brand-coloured.
+#[test]
+fn brand_coloured_text_prefers_the_ink_role_token() {
+    for (name, css) in [
+        ("curriculum", CURRICULUM_CSS),
+        ("lesson-context", LESSON_CONTEXT_CSS),
+        ("return-bar", RETURN_BAR_CSS),
+        ("study-timer", STUDY_TIMER_CSS),
+        ("time-dashboard", TIME_DASHBOARD_CSS),
+        ("focus", FOCUS_CSS),
+    ] {
+        for line in css.lines() {
+            let line = line.trim();
+            if line.starts_with("color:") || line.contains(" color:") || line.contains("{ color:") {
+                assert!(
+                    !line.contains("color: var(--accent,")
+                        && !line.contains("color: var(--accent)"),
+                    "{name}: `{line}` uses --accent as ink"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn dashboard_jumps_respect_reduced_motion() {
+    let js = crate::time_dashboard::scroll_js("td-days-1");
+    assert!(js.contains("prefers-reduced-motion: reduce"), "{js}");
+    assert!(
+        js.contains("'auto'") && js.contains("getElementById('td-days-1')"),
+        "{js}"
+    );
+}
