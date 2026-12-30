@@ -135,11 +135,17 @@ pub enum DashText {
 
 static NEXT_ID: AtomicU64 = AtomicU64::new(1);
 
+/// Scrolls a card into view: smoothly, unless the system asks for reduced
+/// motion, when it jumps.
 fn scroll_to(id: &str) {
-    let js = format!(
-        "document.getElementById('{id}')?.scrollIntoView({{behavior:'smooth',block:'start'}})"
-    );
-    let _ = document::eval(&js);
+    let _ = document::eval(&scroll_js(id));
+}
+
+pub(crate) fn scroll_js(id: &str) -> String {
+    format!(
+        "{{const b=matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';\
+         document.getElementById('{id}')?.scrollIntoView({{behavior:b,block:'start'}})}}"
+    )
 }
 
 /// The dashboard. `title` names a (course, unit) pair; an empty unit asks

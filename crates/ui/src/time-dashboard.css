@@ -230,8 +230,8 @@ span.td-bar { cursor: default; }
 .td-day-sum { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.9rem; margin: 0; font-size: 0.85rem; }
 .td-day-sum strong { font-size: 1.05rem; }
 .td-close {
-  min-inline-size: var(--tap, 44px);
-  min-block-size: var(--tap, 44px);
+  min-inline-size: var(--target, var(--tap, 44px));
+  min-block-size: var(--target, var(--tap, 44px));
   margin: -0.6rem;
   border: 0;
   background: transparent;
@@ -278,7 +278,7 @@ span.td-bar { cursor: default; }
   align-items: center;
   gap: 0.5rem;
   inline-size: 100%;
-  min-block-size: var(--tap, 44px);
+  min-block-size: var(--target, var(--tap, 44px));
   padding: 0.4rem 0.3rem;
   border: 0;
   border-radius: 10px;
@@ -368,7 +368,7 @@ span.td-cell { inline-size: 0.8rem; cursor: default; }
   line-height: 1.45;
   text-align: start;
 }
-button.td-insight { cursor: pointer; min-block-size: var(--tap, 44px); }
+button.td-insight { cursor: pointer; min-block-size: var(--target, var(--tap, 44px)); }
 button.td-insight:hover { background: var(--td-soft); }
 .td-insight > span:nth-child(2) { flex: 1; }
 .td-dot { flex: none; inline-size: 0.55rem; block-size: 0.55rem; border-radius: 50%; background: var(--td-lesson); }

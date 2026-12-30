@@ -167,7 +167,7 @@ ul.study-agenda-preview {
   background: none;
   color: inherit;
   padding: .25rem 0;
-  min-block-size: 2.75rem;
+  min-block-size: var(--target, 2.75rem);
   font: inherit;
   text-align: start;
   cursor: pointer;
@@ -198,7 +198,7 @@ ul.study-agenda-preview {
 .study-lesson-badge-value { display: flex; align-items: baseline; gap: .2rem; white-space: nowrap; }
 .study-lesson-badge-unit { font-size: .6rem; font-weight: 600; }
 .study-lesson-card details { border-block-start: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
-.study-lesson-card summary { min-block-size: 2rem; padding-block: .3rem; font-size: .8em; cursor: pointer; }
+.study-lesson-card summary { min-block-size: var(--target, 2rem); padding-block: .3rem; font-size: .8em; cursor: pointer; }
 .study-lesson-card summary bdi { margin-inline-start: .3em; font-weight: 700; }
 .study-lesson-card .study-lesson-test {
   flex: none;
@@ -206,7 +206,7 @@ ul.study-agenda-preview {
   border-radius: .45rem;
   background: none;
   color: inherit;
-  min-block-size: 2.75rem;
+  min-block-size: var(--target, 2.75rem);
   font: inherit;
   font-size: .75em;
   padding-inline: .35rem;
@@ -253,7 +253,7 @@ ul.study-agenda-preview {
   }
   .study-lesson-card > :is(.study-lesson-entry, details) { grid-column: 2; }
   .study-lesson-card .study-lesson-entry { padding-inline: .4rem; }
-  .study-lesson-card:has(> details) > .study-lesson-entry { padding-inline-end: 2.9rem; }
+  .study-lesson-card:has(> details) > .study-lesson-entry { padding-inline-end: calc(var(--target, 2.75rem) + .15rem); }
   .study-lesson-card details:not([open]) { border-block-start: 0; }
   .study-lesson-title { font-size: 1em; line-height: 1.25; }
   .study-lesson-badge { min-inline-size: 1.8rem; block-size: 1.7rem; }
@@ -266,8 +266,8 @@ ul.study-agenda-preview {
     align-content: center;
     justify-items: center;
     gap: .15rem;
-    inline-size: 2.75rem;
-    min-block-size: 2.75rem;
+    inline-size: var(--target, 2.75rem);
+    min-block-size: var(--target, 2.75rem);
     padding: .25rem;
     list-style: none;
   }
@@ -292,7 +292,7 @@ ul.study-agenda-preview {
 }
 
 .study-lesson-card h4 .study-agenda-subject {
-  display: block; inline-size: 100%; min-block-size: 2.75rem; text-align: start;
+  display: block; inline-size: 100%; min-block-size: var(--target, 2.75rem); text-align: start;
   font: inherit; color: inherit; background: transparent; border: 0; padding: 0; cursor: pointer;
 }
 .study-agenda-subject:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }

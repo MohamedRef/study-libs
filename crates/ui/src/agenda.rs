@@ -170,6 +170,7 @@ pub fn StudyProgress(
         rsx! {
             div { class: "ring", role: "progressbar", aria_label: label,
                 aria_valuemin: "0", aria_valuemax: "{total}", aria_valuenow: "{done}",
+                aria_valuetext: "{percent}%",
                 style: "--p: {percent}%",
                 span { class: "ring-hole", bdi { "{percent}%" } }
             }
@@ -178,6 +179,7 @@ pub fn StudyProgress(
         rsx! {
             span { class: "progress study-progress-track", role: "progressbar", aria_label: label,
                 aria_valuemin: "0", aria_valuemax: "{total}", aria_valuenow: "{done}",
+                aria_valuetext: "{percent}%",
                 span { class: "progress-fill", style: "inline-size: {percent}%" }
             }
         }
